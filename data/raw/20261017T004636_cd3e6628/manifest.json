@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+  "requested_start": "1990-01-02",
+  "requested_end_inclusive": "2026-10-16",
+  "versions": {
+    "pandas": "2.3.3",
+    "yfinance": "0.2.66",
+    "exchange-calendars": "4.11.2"
+  },
+  "files": {
+    "SPX": {
+      "source": "Yahoo Finance via yfinance",
+      "ticker": "^GSPC",
+      "url": "https://finance.yahoo.com/quote/^GSPC/history/",
+      "interval": "1d",
+      "auto_adjust": false,
+      "file": "SPX.csv",
+      "sha256": "8cafe1c912fc98aa73c2d3f0a4a53d961c5f522f31e6a42f39a91d8efeb2f633",
+      "rows": 9266,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Close": "float64",
+        "Volume": "float64"
+      },
+      "missing": {
+        "Close": 0,
+        "Volume": 0
+      }
+    },
+    "VIX": {
+      "source": "Yahoo Finance via yfinance",
+      "ticker": "^VIX",
+      "url": "https://finance.yahoo.com/quote/^VIX/history/",
+      "interval": "1d",
+      "auto_adjust": false,
+      "file": "VIX.csv",
+      "sha256": "c78b078d9efc2ed1daefceef2da0f9679112f177773e0cb9e589d5a318c0b940",
+      "rows": 9268,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Close": "float64"
+      },
+      "missing": {
+        "Close": 0
+      }
+    },
+    "USD": {
+      "source": "Yahoo Finance via yfinance",
+      "ticker": "DX-Y.NYB",
+      "url": "https://finance.yahoo.com/quote/DX-Y.NYB/history/",
+      "interval": "1d",
+      "auto_adjust": false,
+      "file": "USD.csv",
+      "sha256": "968ed20adf8129a5df1aabeb87078ab812147c5fd41453b2202f7639b80a73d5",
+      "rows": 9374,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Close": "float64"
+      },
+      "missing": {
+        "Close": 0
+      }
+    },
+    "DGS10": {
+      "source": "FRED public fredgraph CSV",
+      "series": "DGS10",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=1990-01-02&coed=2026-10-16",
+      "file": "DGS10.csv",
+      "sha256": "e6c1d61e48b7328817b34620c21d85c87f08715022b64d761c45650f274788b2",
+      "rows": 9598,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-15",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Value": "float64"
+      },
+      "missing": {
+        "Value": 395
+      }
+    },
+    "T10Y2Y": {
+      "source": "FRED public fredgraph CSV",
+      "series": "T10Y2Y",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y&cosd=1990-01-02&coed=2026-10-16",
+      "file": "T10Y2Y.csv",
+      "sha256": "e5199d9c4ecc32cfc836cf5780fc08d7dabb409bc4ba3ee32f2c3dd837aedee8",
+      "rows": 9599,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Value": "float64"
+      },
+      "missing": {
+        "Value": 395
+      }
+    },
+    "BAA10Y": {
+      "source": "FRED public fredgraph CSV",
+      "series": "BAA10Y",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y&cosd=1990-01-02&coed=2026-10-16",
+      "file": "BAA10Y.csv",
+      "sha256": "644d66b8687ff7c43db05016806e72c99119fa75c9dc0d76681eceb45e531641",
+      "rows": 9598,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-15",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Value": "float64"
+      },
+      "missing": {
+        "Value": 401
+      }
+    },
+    "DFF": {
+      "source": "FRED public fredgraph CSV",
+      "series": "DFF",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFF&cosd=1990-01-02&coed=2026-10-16",
+      "file": "DFF.csv",
+      "sha256": "f31f655d56278ab6a62dd092e79ac7f04d4c7d4bf7bc732e194eec2296f8506c",
+      "rows": 13436,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-15",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Value": "float64"
+      },
+      "missing": {
+        "Value": 0
+      }
+    },
+    "DCOILWTICO": {
+      "source": "FRED public fredgraph CSV",
+      "series": "DCOILWTICO",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=1990-01-02&coed=2026-10-16",
+      "file": "DCOILWTICO.csv",
+      "sha256": "afba8b669a6e06844f0b59e2af66a78e763f4ed5602797269a322c246cabed22",
+      "rows": 9597,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-14",
+      "retrieved_at": "2026-10-17T00:46:36.532439+00:00",
+      "requested_start": "1990-01-02",
+      "requested_end": "2026-10-16",
+      "dtypes": {
+        "Value": "float64"
+      },
+      "missing": {
+        "Value": 1036
+      }
+    }
+  }
+}

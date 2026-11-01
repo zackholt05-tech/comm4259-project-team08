@@ -1,0 +1,22 @@
+# Direct dependencies. requirements.txt locks the complete resolved environment.
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+yfinance==0.2.66
+exchange-calendars==4.11.2
+pyarrow>=20,<24
+matplotlib>=3.10,<3.11
+seaborn==0.13.2
+PyYAML==6.0.3
+joblib>=1.5,<1.6
+nbclient>=0.10,<0.11
+nbformat>=5.10,<6
+jupyterlab>=4.4,<5
+ipykernel>=6.30,<8
+pytest>=8.4,<9
+pytest-socket==0.7.0
+ruff>=0.14,<0.15
+pre-commit>=4.3,<5
+nbstripout>=0.8,<0.9
+setuptools==80.9.0
+wheel==0.45.1

@@ -1,0 +1,45 @@
+# COMM 4259 Team 8 conventions
+
+Private GitHub: zackholt05-tech/comm4259-project-team08. Python 3.12 Anaconda;
+install requirements.txt and the editable src package. Read README, config.yaml,
+docs/project_plan.md and docs/assumptions_and_deviations.md before work.
+
+## Binding leakage rules
+
+- Primary target: next 20 SPX log returns t+1..t+20, sample std ddof=1 times
+  sqrt(252), strictly above the eligible purged-train 75th percentile. Backup:
+  min close over those sessions <=0.95 times current close. Missing labels stay NA.
+- Train 1990–2014, validation 2015–2019, test 2020–present. Remove last 20 origin
+  sessions of train and validation; explicit label-end dates cannot cross boundaries.
+- At 4 p.m. ET: SPX current close; VIX/USD prior session; FRED two-session delays
+  are classroom assumptions, not verified historical availability. Keep the vintage
+  limitation visible. Never claim current FRED histories are point-in-time safe.
+- FRED forward fill at most five missing SPX sessions, then delay. Never bfill.
+  No future feature operations; initial 199-session warm-up is excluded. Negative
+  WTI stays intact; use the documented symmetric oil change, never log oil.
+- Only the 15 allowlisted features enter pipelines. Regime is generated inside
+  each fitted pipeline and one-hot encoded; date/forward outcomes/audit stay out.
+- Fit medians, scalers, KMeans/GMM, k selection and thresholds on training only.
+  CV is expanding TimeSeriesSplit with gap=20 plus explicit label-window checks;
+  each fold refits preprocessing, k selection, and its own label cutoff.
+- Select probability/VIX thresholds on purged training OOF coverage, never on
+  validation/test. Regime profiles and target-dependent exploration use train only.
+- Test performance is frozen and scored once through the explicit final command.
+  Do not invoke that command, delete the scoring ledger, or change a frozen run
+  during routine baseline/report/CI work.
+
+## Workflow
+
+Reusable code in src; six thin CRISP-DM notebooks import it. make data, features,
+baseline, check, notebooks, appendix reproduce results in order. The data/raw
+snapshot is committed; data/prepared, artifacts and executed copies are ignored.
+Source notebook outputs are stripped by pre-commit. Offline pytest disables sockets; never call live providers from tests.
+
+Use issue-linked feature branches and PRs, with at least one teammate approval and
+passing Ruff/pytest before merge. All teammates contribute analysis and writing.
+Never invent counts, metrics, profits or persona findings. Costs TP=1 FP=1 FN=10
+TN=0 are hypothetical normalized assumptions; they are not observed P&L.
+
+Ask the user before public visibility, target/split changes, or paid data. External
+data approval by the instructor is unconfirmed. Document source gaps, dates, and
+proposal differences. Do not add `.remember`, secrets, or Office lock files to Git.

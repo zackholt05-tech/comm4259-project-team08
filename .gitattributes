@@ -1,0 +1,2 @@
+# Keep raw data byte-identical on every OS: the cache verifies SHA-256 checksums.
+data/raw/** -text

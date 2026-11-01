@@ -1,0 +1,53 @@
+"""Portable entry point: python -m team8_volatility.cli COMMAND."""
+
+import argparse
+import json
+from pathlib import Path
+
+from team8_volatility.config import load_config
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="COMM 4259 Team 8 reproducible research")
+    parser.add_argument("--config", default="config.yaml")
+    sub = parser.add_subparsers(dest="command", required=True)
+    data = sub.add_parser("data")
+    data.add_argument("--refresh", action="store_true", help="Create a new immutable raw snapshot")
+    for name in ("features", "baseline", "diagnose-baseline", "notebooks", "appendix"):
+        sub.add_parser(name)
+    freeze = sub.add_parser("freeze", help="Freeze fitted runs after validation selection; no test scoring")
+    freeze.add_argument("--runs", nargs="+", required=True)
+    score = sub.add_parser("score-test", help="Explicit once-only final comparison")
+    score.add_argument("--frozen", required=True)
+    score.add_argument("--confirm-final", action="store_true", required=True)
+    args = parser.parse_args(argv)
+    config_path = Path(args.config).resolve()
+    root, config = config_path.parent, load_config(config_path)
+    from team8_volatility.commands import (
+        acquire_data,
+        freeze_evaluation,
+        prepare_features,
+        run_baseline,
+        score_test,
+    )
+    if args.command == "data":
+        _, result = acquire_data(root, config, refresh=args.refresh)
+    elif args.command == "features":
+        _, _, result = prepare_features(root, config)
+    elif args.command == "baseline":
+        result = run_baseline(root, config)
+    elif args.command == "diagnose-baseline":
+        from team8_volatility.diagnostic_reports import run_baseline_diagnostics
+        result = run_baseline_diagnostics(root, config)
+    elif args.command == "freeze":
+        result = freeze_evaluation(root, config, [Path(path).resolve() for path in args.runs])
+    elif args.command == "score-test":
+        result = score_test(root, config, Path(args.frozen).resolve())
+    else:
+        from team8_volatility.reporting import build_appendix, execute_notebooks
+        result = execute_notebooks(root) if args.command == "notebooks" else build_appendix(root)
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
