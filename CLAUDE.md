@@ -26,7 +26,7 @@ docs/project_plan.md and docs/assumptions_and_deviations.md before work.
   validation/test. Regime profiles and target-dependent exploration use train only.
 - Test performance is frozen and scored once through the explicit final command.
   Do not invoke that command, delete the scoring ledger, or change a frozen run
-  during routine baseline/report/CI work.
+  during routine baseline/report work.
 
 ## Workflow
 

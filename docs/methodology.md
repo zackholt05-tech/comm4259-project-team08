@@ -86,7 +86,7 @@ through the complete pipeline; correlations limit causal interpretation.
 Later select models on validation cost, ties by AP. Do not change costs/targets or
 model selection after viewing test performance. Final scoring requires frozen
 dataset/audit/configuration/dependency/model hashes and a once-only ledger;
-routine notebooks and CI do not score it. Report even an unsuccessful comparison.
+routine notebooks do not score it. Report even an unsuccessful comparison.
 
 Executable source hashes and actual Python/numerical package versions are bound
 to feature/model runs and the frozen evaluation. Report stages verify those plus

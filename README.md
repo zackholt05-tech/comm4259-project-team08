@@ -149,7 +149,7 @@ See [data dictionary](data/DATA_DICTIONARY.md) and [methodology](docs/methodolog
 
 ## Final test protocol — deferred
 
-Baseline, notebook, appendix, and CI commands never evaluate real test performance.
+Baseline, notebook, and appendix commands never evaluate real test performance.
 After the team finishes tuning and validation selection, freeze the selected model
 runs and evaluate all comparisons in one explicit batch:
 
@@ -172,10 +172,6 @@ See [CONTRIBUTING](CONTRIBUTING.md) and the course *Team Repository Guide*. Each
 member works on a personal branch named after them; work reaches `main` only through
 a pull request that a different teammate reviews and merges. Branch protection is
 not enabled on this private repository, so follow the review rule manually.
-
-GitHub-hosted CI (`.github/workflows/ci.yml`) may be blocked by the owner account's
-billing status; run `make check` (Ruff + offline pytest) locally before every PR
-and report that result rather than relying on hosted CI.
 
 - Progress report: **November 23, 2026, 11:59 p.m. ET**. Maximum five pages,
   12-point Times New Roman, single-spaced, one-inch margins; references/appendix
