@@ -191,3 +191,7 @@ and report that result rather than relying on hosted CI.
 The supplied presentation rubric says COMM 4522; this repository follows the
 COMM 4259 course instructions and proposal. Do not make the repository public,
 change target/split definitions, or add paid sources without explicit approval.
+
+## Team
+
+- Zackary Holt — zackholt05-tech — data pipeline and modeling
