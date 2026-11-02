@@ -17,15 +17,15 @@ the target variable are described in [data/DATA_DICTIONARY.md](data/DATA_DICTION
 
 ## Repository layout
 
-| Folder | Contents |
-|---|---|
-| `data/raw/` | Frozen raw CSV snapshot, `manifest.json` with checksums, `latest.json` pointer |
-| `data/prepared/` | Aligned and modeling tables written by the pipeline (Git-ignored) |
-| `notebooks/` | Six CRISP-DM notebooks (business understanding through evaluation) |
-| `dashboard/` | Milestone 2 dashboard (to come) |
-| `ai_sessions/` | Saved AI session notes; every Claude Code session is logged in [AI_USE_LOG.md](AI_USE_LOG.md) |
-| `src/`, `tests/` | Reusable `team8_volatility` package and offline tests |
-| `docs/` | Methodology, assumptions, and diagnosis notes |
+| Folder               | Contents                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `data/raw/`        | Frozen raw CSV snapshot, `manifest.json` with checksums, `latest.json` pointer           |
+| `data/prepared/`   | Aligned and modeling tables written by the pipeline (Git-ignored)                            |
+| `notebooks/`       | Six CRISP-DM notebooks (business understanding through evaluation)                           |
+| `dashboard/`       | Milestone 2 dashboard (to come)                                                              |
+| `ai_sessions/`     | Saved AI session notes; every Claude Code session is logged in [AI_USE_LOG.md](AI_USE_LOG.md) |
+| `src/`, `tests/` | Reusable `team8_volatility` package and offline tests                                      |
+| `docs/`            | Methodology, assumptions, and diagnosis notes                                                |
 
 ## Setup on Mac and Windows
 
@@ -64,15 +64,15 @@ for Windows teammates. No FRED API key, `.env` file, paid data, or GPU is needed
 
 Run from the repository root in the activated environment, in this order:
 
-| Make | Portable Python command | Output |
-|---|---|---|
-| `make data` | `python -m team8_volatility.cli data` | Immutable raw cache, manifest, aligned data, acquisition audit |
-| `make features` | `python -m team8_volatility.cli features` | 18-column modeling view, split/target audit, regime diagnostics and profiles |
-| `make baseline` | `python -m team8_volatility.cli baseline` | Training OOF thresholds, logistic pipeline, validation metrics and importance |
+| Make                       | Portable Python command                              | Output                                                                                                       |
+| -------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `make data`              | `python -m team8_volatility.cli data`              | Immutable raw cache, manifest, aligned data, acquisition audit                                               |
+| `make features`          | `python -m team8_volatility.cli features`          | 18-column modeling view, split/target audit, regime diagnostics and profiles                                 |
+| `make baseline`          | `python -m team8_volatility.cli baseline`          | Training OOF thresholds, logistic pipeline, validation metrics and importance                                |
 | `make diagnose-baseline` | `python -m team8_volatility.cli diagnose-baseline` | Verified probability/calibration summaries, cost curves, threshold stability and hypothetical cost scenarios |
-| `make check` | `python -m ruff check .` then `python -m pytest` | Lint and offline fixture tests |
-| `make notebooks` | `python -m team8_volatility.cli notebooks` | Executed copies and figures under `reports/` |
-| `make appendix` | `python -m team8_volatility.cli appendix` | Executed notebooks, data, models, code and metadata in an appendix ZIP |
+| `make check`             | `python -m ruff check .` then `python -m pytest` | Lint and offline fixture tests                                                                               |
+| `make notebooks`         | `python -m team8_volatility.cli notebooks`         | Executed copies and figures under `reports/`                                                               |
+| `make appendix`          | `python -m team8_volatility.cli appendix`          | Executed notebooks, data, models, code and metadata in an appendix ZIP                                       |
 
 `make data` reuses the latest **local frozen snapshot**, even on a later date.
 For a new pull, explicitly run `make refresh-data` (or append `--refresh` to the
@@ -195,3 +195,4 @@ change target/split definitions, or add paid sources without explicit approval.
 ## Team
 
 - Zackary Holt — zackholt05-tech — data pipeline and modeling
+- Antranig Kasbarian — ak47kasba — business & data understanding
