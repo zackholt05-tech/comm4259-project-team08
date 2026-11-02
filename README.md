@@ -6,8 +6,7 @@ class project studies a hypothetical electronic market maker's choice between
 normal and defensive quoting using CRISP-DM.
 
 **Team number:** 08. Members: Zackary Holt, Antranig Kasbarian, Armen Boghosian,
-Vishal Sreedevi, and Patrick Wuensch (see [Team](#team)). External-data approval
-from Prof. Li remains unconfirmed.
+Vishal Sreedevi, and Patrick Wuensch (see [Team](#team)). 
 
 **Data source:** public daily market and economic series from 1990-01-02 to
 2026-10-16 — Yahoo Finance via yfinance (`^GSPC` S&P 500 close/volume, `^VIX`,
