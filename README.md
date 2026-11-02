@@ -196,4 +196,5 @@ change target/split definitions, or add paid sources without explicit approval.
 
 - Zackary Holt — zackholt05-tech — data pipeline and modeling
 - Antranig Kasbarian — ak47kasba — business & data understanding
-- Armen Boghosian -- armen-boghosian -- Dashboard & Presentation- Vishal Sreedevi — VishalVS23 — regime clustering
+- Armen Boghosian -- armen-boghosian -- Dashboard & Presentation
+- Vishal Sreedevi — VishalVS23 — regime clustering
