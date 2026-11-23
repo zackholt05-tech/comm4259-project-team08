@@ -75,6 +75,22 @@ def expected_daily_profit(y_true, defensive, params: dict) -> float:
     return float(profit.mean())
 
 
+def credit_spread_multipliers(frame, quantiles=(0.5, 0.75, 0.9)) -> dict:
+    """Training-only evidence for the stress spread multiplier (team decision, 2026-11-23).
+
+    Ratio of the Baa credit spread (``Credit_Spread``) on training event days at each
+    quantile to its median on training calm days. Validation/test rows and unlabeled rows
+    are ignored. Evidence for the config values only; it is not a model input.
+    """
+    train = frame[(frame["Split"] == "train") & frame["High_Vol_Event"].notna()]
+    calm = train.loc[train["High_Vol_Event"] == 0, "Credit_Spread"].dropna()
+    event = train.loc[train["High_Vol_Event"] == 1, "Credit_Spread"].dropna()
+    if calm.empty or event.empty:
+        raise ValueError("Training data needs both calm and event days with a credit spread")
+    base = float(calm.median())
+    return {float(q): float(event.quantile(q)) / base for q in quantiles}
+
+
 def scenario_table(config: dict) -> list[dict]:
     """One row per scenario with its inputs, four cells and break-even probability."""
     rows = []
