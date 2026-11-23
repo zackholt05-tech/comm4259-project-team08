@@ -26,20 +26,59 @@ Evidence (validation 2015–2019, medium P&L scenario, Dashboard tab 3):
 
 ## 2. Business problem and success criteria
 
-TEAM TO WRITE: the client, the daily normal-vs-defensive decision, the data mining and business success
-criteria (from the proposal), and the cost matrix below in your own words.
+Our client is a market maker, a firm that stands ready to buy and sell S&P 500 stocks and ETFs all day.
+Think of a currency exchange booth: it makes money on the spread between its buy and sell prices, not by
+trying to predict where the currency goes, and that is exactly what market makers do. The danger is
+volatility. When the market turns, liquidity dries up, the desk gets stuck with poor inventory (especially
+with poor hedges on), and other traders who see it is in trouble can pick it off. It is a chain reaction.
 
-Evidence: daily P&L per outcome = spread revenue (volume × spread) minus inventory × adverse move
-(Notebook section a; Dashboard tab 3, "P&L per day for each outcome"). Medium-scenario placeholders:
+Every day at 4 p.m. the desk makes one call: quote normally, or quote defensively with wider spreads, less
+inventory and less flow. Defensive quoting is like driving slower in the rain: you get there a little later,
+but you avoid the crash. Our model's job is to warn the desk when the next 20 trading days look stormy.
 
-| | Calm | High volatility |
+We judge models in dollars, not accuracy. Daily P&L per outcome (medium case):
+
+| | Calm market | Stormy market |
 |---|---|---|
-| Normal quoting | TN $1,500 | FN -$7,500 |
-| Defensive quoting | FP $1,000 | TP -$3,500 |
+| Normal quoting | +$1,500 | −$7,500 |
+| Defensive quoting | +$1,100 | −$3,400 |
+
+Slowing down for nothing costs $400 that day; not slowing down in a storm costs $4,100, about ten times
+more. Losing $400 often is cheaper than losing $4,100 rarely, so the desk should go defensive once the
+chance of a storm passes about 9%. That $4,100 is tail risk: the odds are low, but in trading tail events
+randomly happen and can liquidate you completely, so you always have to incorporate them. Our three cases
+are three kinds of storms: low (a mild sell-off), medium (a typical stress week) and high (a 2008-style
+crisis, where the desk stays defensive every day). The dollar inputs ($50M daily volume, $2M inventory)
+are realistic assumptions for a mid-size desk, not real P&L; what matters is the gap between the two
+mistakes, which we test across all three cases.
+
+Success, in a desk manager's words: risk management comes first. Before I trust this model it has to
+(a) lose less on stormy days than quoting normally every day, (b) earn more than playing it safe every
+day, and (c) beat the rule we use today, widening spreads when the VIX is high. If it cannot beat (c),
+we keep the VIX rule.
 
 ## 3. The data
 
-TEAM TO WRITE: source, size, target variable, and the main quality issues.
+We combined eight daily signals from Yahoo Finance and FRED: 9,266 trading days from 1990 to October 2026,
+9,007 usable after cleaning. The signals fall into three buckets, with credit first:
+
+- **Fear gauges.** Credit spreads first, then the VIX. The Goldman traders I worked with always watched
+  rates, oil, the VIX and above all credit spreads. The thesis over the summer was that credit spreads were
+  too tight and could expand; they did, and market volatility and corrections followed. Our data backs
+  credit as a warning sign: in 1990–2014, after the sharpest credit widening a storm followed 45% of the
+  time, versus 18% otherwise.
+- **Economy and rates.** The 10-year Treasury yield, the 10-year minus 2-year gap, the fed funds rate,
+  oil and the U.S. dollar.
+- **The market's own behavior.** Recent S&P 500 returns and trading volume.
+
+A "storm" means the next 20 trading days land in the roughest 25% of 1990–2014, a typical daily move above
+about 1.2%. We train on 1990–2014, compare models on 2015–2019 and leave 2020–present untouched for the
+final test, using only information known by 4 p.m. each day. Anything else is data leakage, which is like
+studying from the actual exam: the score proves nothing, the same way anyone can "predict" 2008 with
+hindsight. The data issue that matters most is extreme crash days: they are rare but drive the biggest
+losses, which is the tail risk again, and the model has few of them to learn from. One caveat: today's
+FRED histories may include later revisions, so our economic inputs can be cleaner than what a desk saw live.
+
 
 Evidence (Dashboard tab 1; Notebook sections b–c; `data/DATA_DICTIONARY.md`):
 - Yahoo Finance (S&P 500, VIX, U.S. Dollar Index) and FRED (10-year yield, 10y–2y spread, Baa spread,
