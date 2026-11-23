@@ -55,6 +55,9 @@ evaluation:
 pnl:
   # TEAM PLACEHOLDERS, not calibrated or observed. The team sets the final values.
   # Daily profit: normal = V*s - I*calm/turb; defensive = r*V*m*s - f*I*calm/turb.
+  # 2026-11-23 (Antranig): defensive_spread_multiplier = training Baa credit spread on event days
+  # (p50/p75/p90) / calm-day median: 1.398/1.602/2.301 -> 1.4/1.6/2.3 (pnl.credit_spread_multipliers).
+  # Other inputs unchanged. High: FP > TN, so defensive quoting wins every day (p* = 0) by design.
   status: team_placeholder_assumptions
   units: usd_per_trading_day
   selection_scenario: medium
@@ -62,7 +65,7 @@ pnl:
     low:
       daily_volume_usd: 50000000
       half_spread_bps: 0.5
-      defensive_spread_multiplier: 1.5
+      defensive_spread_multiplier: 1.4
       defensive_flow_retained: 0.4
       inventory_usd: 2000000
       defensive_inventory_fraction: 0.5
@@ -71,7 +74,7 @@ pnl:
     medium:
       daily_volume_usd: 50000000
       half_spread_bps: 0.5
-      defensive_spread_multiplier: 1.5
+      defensive_spread_multiplier: 1.6
       defensive_flow_retained: 0.4
       inventory_usd: 2000000
       defensive_inventory_fraction: 0.5
@@ -80,7 +83,7 @@ pnl:
     high:
       daily_volume_usd: 50000000
       half_spread_bps: 0.5
-      defensive_spread_multiplier: 1.5
+      defensive_spread_multiplier: 2.3
       defensive_flow_retained: 0.4
       inventory_usd: 2000000
       defensive_inventory_fraction: 0.5

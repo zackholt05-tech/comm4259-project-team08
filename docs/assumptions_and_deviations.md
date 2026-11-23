@@ -137,3 +137,64 @@ follow-up work. Do not change costs or targets merely to improve this result.
 - **Committed outputs.** `data/prepared/modeling.{parquet,csv}` and
   `dashboard/results/` are committed so the dashboard runs with only
   `pip install -r requirements.txt` and `streamlit run app.py`.
+
+## Final P&L values: stress spread multiplier (2026-11-23, Antranig)
+
+- **What changed.** Only `defensive_spread_multiplier` in `config.yaml → pnl.scenarios`: low **1.4**,
+  medium **1.6**, high **2.3** (was 1.5 in all three). Every other P&L input is unchanged.
+- **Source.** Training period only (1990-10-15 to 2014-12-02, 6,082 labeled days). The Baa credit spread
+  (FRED `BAA10Y`, the `Credit_Spread` column) on high-volatility days at the 50th/75th/90th percentile,
+  divided by its median on calm days (2.06%): 1.398 / 1.602 / 2.301. Reproduced by
+  `team8_volatility.pnl.credit_spread_multipliers`. It is evidence for the config only, not a model input.
+- **Not used.** The VIX "rule of 16" (VIX/16 ≈ implied daily move) was considered and dropped: plugging
+  a ~1% implied daily move into the inventory-loss term makes normal quoting lose money on calm days, so
+  every policy would be always-defensive. ICE BofA high-yield OAS was dropped because FRED keeps only about
+  three years of it (since April 2026) and it is ICE-licensed; Baa covers 1990–present and is approved.
+- **Resulting daily P&L cells (USD).**
+
+| Scenario | TN | FP | FN | TP | Break-even p* |
+|---|---:|---:|---:|---:|---:|
+| low | 1,500 | 900 | -2,500 | -1,100 | 0.300 |
+| medium | 1,500 | 1,100 | -7,500 | -3,400 | 0.089 |
+| high | 1,500 | 1,800 | -17,500 | -7,700 | 0 |
+
+- **High case.** Defensive quoting earns more than normal quoting even on calm days (FP > TN), so the
+  high scenario is always-defensive by construction, for every model.
+- **Limits.** The Baa spread is a credit-stress proxy, not a measured equity quote spread. The values were
+  set from training-period market data before the pipeline was rerun, not chosen from model results; the
+  validation results under the old placeholders were already known. `dashboard/results/`, the notebook and
+  the README evidence numbers still show the old values until Zack reruns `make all` and `make notebooks`.
+
+### Business justification (Antranig's own words, spelling and grammar edited with AI)
+
+**Why widen spreads more as stress gets worse?** Lots of reasons: avoiding tail-risk events in
+high-stress environments that could wipe out P&L. Liquidity gets crunched during high-stress environments
+and it converts to a risk-off environment where preservation becomes crucial. In high-stress environments
+there can also be trading whales that target market makers who could be in trouble. More uncertainty and
+less liquidity require wider spreads to compensate as soon as possible.
+
+**Why is the credit spread a fair stand-in for how much wider quotes get?** Because the credit markets
+drive everything and are historically ahead of the equity markets. Credit spreads have historically always
+indicated whether to be risk-on or risk-off, as credit is the base of the capital structure and rates drive
+everything. When spreads are wider, risk assets automatically become dangerous, and you have no choice but
+to widen spreads if you want to stay alive in the market and avoid getting squeezed and stuck with poor
+inventory.
+
+**Experience behind it.** Over my summer at Goldman I witnessed numerous high-stress events, such as
+economic reports like NFP that prompted higher interest rates being priced in, which sometimes led to wider
+spreads and sell-offs in HY bonds, which directly translated to spiking volatility and hence wider spreads.
+We saw this just last week as credit fears, such as AI CDX skyrocketing, indicated spiking spreads, which
+sent the VIX from the sub-20s to around 30+ in just a week. I asked Goldman traders about the most volatile
+periods, such as COVID, and it was the same thing: it all started at the credit spreads. This is mainly
+watched by institutions rather than retail, so it takes time to spread over to the most liquid parts of the
+market (equities).
+
+**Why the high case is always defensive.** In any high-case scenario, it is not the time to take major risk
+as a market maker. It's a different story if you're on the buy side, but as a market maker you're obligated
+to buy, sell and transact. You are not supposed to hold directional views on positions and hold them on your
+books for a long time, which would lead to high carry costs dragging down your P&L. Since you have to flip
+quickly, you have to widen your spreads tremendously to adjust for all these risk factors and ensure you
+stay alive. As Paul Tudor Jones once quoted from his grandfather, "you're only worth what you can write a
+check for tomorrow." The biggest banks during high-stress periods like the Great Financial Crisis didn't
+survive because they took major risk during these crazy periods; they survived because they focused on
+preservation.
