@@ -69,8 +69,7 @@ Evidence:
 
 ## 5. What we checked
 
-TEAM TO WRITE (one paragraph): the three numbers recomputed in Notebook section f and whether they matched
-the dashboard, and a summary of `AI_USE_LOG.md`, including what the AI got wrong or added.
+[TO FILL after section (f) runs: Section (f) of the notebook recomputes three numbers from the saved results — (1) ___, (2) ___, (3) ___ — and all three [matched / did not match] the dashboard.] AI (Claude) helped with the code, notebook and dashboard; the decision table, findings, regime personas and memo are the team's own writing, and the verification in section (f) will be too. AI_USE_LOG.md records four sessions and what the AI got wrong or added. Two examples show the checking: the AI's first model run crashed on NaN values and its generated notebook failed 8 Ruff checks, both fixed before any result was used; and the AI itself flagged that the MLP only "won" by quoting defensively almost every day, a recommendation we accepted. All reported results still use placeholder P&L values the AI chose, pending the team's agreed values.
 
 ## 6. Next steps before the final presentation
 
