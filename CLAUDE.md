@@ -30,21 +30,33 @@ docs/project_plan.md and docs/assumptions_and_deviations.md before work.
 
 ## Workflow
 
-Reusable code in src; six thin CRISP-DM notebooks import it. make data, features,
-baseline, check, notebooks, appendix reproduce results in order. The data/raw
-snapshot is committed; data/prepared, artifacts and executed copies are ignored.
-Source notebook outputs are stripped by pre-commit. Offline pytest disables
-sockets; never call live providers from tests.
+Reusable code in src; notebooks/Project_Analysis.ipynb (CRISP-DM order) imports it
+and is the only notebook. `make all` (data, features, baseline, models,
+export-dashboard), then `make notebooks` and `make check`, reproduce results. Committed
+on purpose: data/raw, data/prepared/modeling.{parquet,csv}, dashboard/results/, and
+the executed Project_Analysis.ipynb (pre-commit exempts only it from output
+stripping). Other prepared data, artifacts and reports stay ignored. Offline pytest
+disables sockets; never call live providers from tests.
+
+The Streamlit dashboard (dashboard/) reads only dashboard/results/ and committed
+prepared data. Never type numbers into the app; change code and rerun the export.
+No generative AI model in the app. Keep every view file under 400 lines.
 
 Follow the Git rules below: work reaches main only through a pull request from the
 author's own branch that a different teammate reviews and merges, with Ruff/pytest
 passing. All teammates contribute analysis and writing.
-Never invent counts, metrics, profits or persona findings. Costs TP=1 FP=1 FN=10
-TN=0 are hypothetical normalized assumptions; they are not observed P&L.
+Never invent counts, metrics, profits or persona findings. Thresholds and model
+selection use the daily P&L in config.yaml `pnl.scenarios` (spread revenue minus
+inventory x adverse move); its inputs are team placeholder assumptions, not observed
+P&L. Never tune those inputs to make a model look better. The legacy FN=10 matrix is
+kept only for the baseline command. The decision table, cost matrix values, findings,
+persona names, README memo and the notebook's verification section are the team's
+own writing; AI helps with code only.
 
-Ask the user before public visibility, target/split changes, or paid data. External
-data approval by the instructor is unconfirmed. Document source gaps, dates, and
-proposal differences. Do not add `.remember`, secrets, or Office lock files to Git.
+Ask the user before public visibility, target/split changes, or paid data. Prof. Li
+approved the Yahoo Finance and FRED data in her proposal feedback (2026-11).
+Document source gaps, dates, and proposal differences. Do not add `.remember`,
+secrets, or Office lock files to Git.
 
 ## Git rules
 - Work only on my own branch. Never commit to main or delete a branch.

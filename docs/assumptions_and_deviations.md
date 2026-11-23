@@ -95,13 +95,45 @@ follow-up work. Do not change costs or targets merely to improve this result.
   It is not a conventional log return. A zero denominator remains missing.
 - Costs TP=1, FP=1, FN=10, TN=0 are hypothetical normalized daily decision units.
   No actual spread revenue, avoided loss, or market-maker P&L has been measured.
-- External-data instructor approval is unconfirmed. The proposal requests it.
+- Prof. Li approved the external data (Yahoo Finance, FRED) in her proposal feedback.
 - The rubric says COMM 4522; the instructions and repository use COMM 4259.
 - The assigned presentation date is unconfirmed; milestones plan to December 2.
 - GitHub rejected main protection with HTTP 403, requiring GitHub Pro or public
   visibility. The repository remains private; no upgrade was made. The one-review
   PR workflow is documented and must be followed manually under the current plan.
 - Hosted CI did not start: GitHub reported recent account payment failures or a
-  spending limit requiring attention. Local Ruff and all 29 offline tests pass;
-  Windows hosted verification remains blocked. See GitHub issue #19. Billing was
-  not changed, and the private repository was not made public.
+  spending limit requiring attention. GitHub Actions CI was later removed (PR #1);
+  Ruff and the offline tests run locally with `make check`.
+
+## Milestone 2 deviations and decisions (2026-11-23)
+
+- **Cost matrix.** Per Prof. Li's feedback, thresholds and model selection now use a
+  daily P&L (`config.yaml → pnl.scenarios`, low/medium/high): spread revenue
+  (volume x spread) minus inventory x adverse move, with defensive quoting keeping
+  a share of the flow at a wider spread and cutting inventory. The inputs are
+  **team placeholders** chosen before any model result; the team sets final values.
+  The FN=10 normalized matrix remains only for the legacy `baseline` command.
+- **Models.** Logistic regression, decision tree and random forest, plus an MLP
+  gated on beating them on validation. Each is tuned on the `models.tuning` grid
+  by fold-mean OOF average precision (purged expanding TimeSeriesSplit, gap 20,
+  inside 1990-2014). LSTM is dropped for Milestone 2 (Prof. Li: optional).
+- **MLP gate.** On the first run the MLP passed the gate (about $10/day over the
+  random forest, medium scenario) only because its thresholds were near zero, so it
+  was defensive on almost every day; it also had the lowest validation AP. The team
+  judged the gate not met (`models.mlp_gate_override: not_met`). This lowered the
+  headline result; the mechanical outcome is still reported.
+- **Thresholds collapse in the medium/high scenarios.** Thresholds chosen on pooled
+  training OOF predictions sit near zero for logistic and random forest (defensive
+  on almost every validation day). The cause is the one diagnosed for the baseline:
+  early folds are trained on short calm windows with fold-local cutoffs
+  (0.125-0.192) and one held-out fold has 89% events, so pooled probabilities are
+  poorly calibrated over time. The VIX rule, on an absolute scale, does not collapse.
+  Not changed after seeing validation; listed as next work.
+- **Validation use.** Validation (2015-2019) chooses the best model and reports
+  results. The 2020-present test period is still unscored; only its size and
+  high-volatility share (28.0%) are reported.
+- **Notebooks.** The six phase notebooks were replaced by one
+  `notebooks/Project_Analysis.ipynb` (course requirement), committed with outputs.
+- **Committed outputs.** `data/prepared/modeling.{parquet,csv}` and
+  `dashboard/results/` are committed so the dashboard runs with only
+  `pip install -r requirements.txt` and `streamlit run app.py`.

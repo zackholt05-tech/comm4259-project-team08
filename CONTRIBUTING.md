@@ -19,8 +19,11 @@ Follow the course *Team Repository Guide* (Part 2):
 - Never force-push, `git reset --hard`, or commit files over 100 MB, `.env` files,
   or keys.
 - Commit the raw snapshot in `data/raw/` only when the team agrees to a new
-  snapshot. Do not commit generated outputs (`data/prepared/`, `artifacts/`,
-  `reports/` contents, executed notebooks), credentials, or chat memory.
+  snapshot. Generated outputs stay uncommitted (`artifacts/`, `reports/` contents,
+  other `data/prepared/` tables) except the graded ones: `data/prepared/modeling.*`,
+  `dashboard/results/`, and the executed `notebooks/Project_Analysis.ipynb`.
+  Never commit credentials or chat memory (exported sessions go in `ai_sessions/`
+  after checking them for keys).
   Do not add an open-source license or change visibility without discussing it.
 - Log every Claude Code session in `AI_USE_LOG.md`.
 
@@ -30,9 +33,9 @@ Run `make check` and reproduce commands affected by the change. Tests use synthe
 fixtures with sockets disabled; never introduce a network call into pytest. Add
 meaningful tests for timing, splits, fitting, or failure behavior you change.
 
-Pre-commit strips notebook outputs and checks source files. If a hook modifies a
-notebook, review and stage the output-free version, then commit again. Executed
-copies belong under `reports/notebooks_executed/` and in the local appendix ZIP.
+`notebooks/Project_Analysis.ipynb` is committed with outputs: run it top to bottom
+(`make notebooks` or Restart & Run All) before committing so outputs match the code.
+Any other notebook you add is stripped by pre-commit.
 
 Keep predictors separate from targets/audit columns. Never use forward volatility,
 backup labels, dates, or cached globally fitted clusters as model inputs. Refit

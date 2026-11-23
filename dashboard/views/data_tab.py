@@ -34,7 +34,7 @@ def render() -> None:
     chart = alt.Chart(long).mark_bar().encode(
         x=alt.X("days:Q", stack="normalize", title="Share of days", axis=alt.Axis(format="%")),
         y=alt.Y("period:N", title=None, sort=None),
-        color=alt.Color("class:N", title=None, scale=alt.Scale(range=["#9db4c0", "#c2463e"])),
+        color=alt.Color("class:N", title=None, scale=alt.Scale(range=["#4c78a8", "#c2463e"])),
         tooltip=["period", "class", "days"],
     ).properties(height=160)
     st.altair_chart(chart, width="stretch")
