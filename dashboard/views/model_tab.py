@@ -42,16 +42,18 @@ def profit_curve(y, scores, cells: dict, chosen: float, oof_threshold: float, br
                           "profit": [policy_outcome(y, scores, t, cells)["expected_daily_profit"] for t in grid]})
     line = alt.Chart(curve).mark_line(color="#4c78a8").encode(
         x=alt.X("threshold:Q", title="Probability threshold (defend when probability >= threshold)"),
-        y=alt.Y("profit:Q", title="Expected daily P&L on validation (USD)"),
+        y=alt.Y("profit:Q", title="Daily P&L (USD)"),
         tooltip=[alt.Tooltip("threshold:Q", format=".3f"), alt.Tooltip("profit:Q", format=",.0f")])
-    marks = [{"threshold": chosen, "label": "Slider"}, {"threshold": oof_threshold, "label": "Chosen on training OOF"}]
+    marks = [{"threshold": oof_threshold, "label": "Chosen on training OOF"}]
     if break_even is not None:
         marks.append({"threshold": break_even, "label": "Break-even probability p*"})
-    rules = alt.Chart(pd.DataFrame(marks)).mark_rule(strokeDash=[4, 3]).encode(
+    reference = alt.Chart(pd.DataFrame(marks)).mark_rule(strokeDash=[4, 3], strokeWidth=2).encode(
         x="threshold:Q", color=alt.Color("label:N", title=None,
-                                         scale=alt.Scale(range=["#c2463e", "#2a9d8f", "#555555"])),
+                                         scale=alt.Scale(range=["#c2463e", "#2a9d8f"])),
         tooltip=["label", alt.Tooltip("threshold:Q", format=".3f")])
-    return (line + rules).properties(height=260)
+    slider = alt.Chart(pd.DataFrame([{"threshold": chosen}])).mark_rule(color="black", strokeWidth=2).encode(
+        x="threshold:Q", tooltip=[alt.Tooltip("threshold:Q", title="Slider", format=".3f")])
+    return (line + reference + slider).properties(height=260)
 
 
 def render() -> None:
@@ -124,9 +126,10 @@ def render() -> None:
     m2.metric("Per year (x252 sessions)", money(outcome["expected_daily_profit"] * 252))
     m3.metric("Defensive days", f"{outcome['defensive_rate']:.0%}")
     m4.metric("Precision / recall", f"{outcome['precision']:.2f} / {outcome['recall']:.2f}")
-    a, b = st.columns([1, 2])
+    a, b = st.columns([2, 3])
     with a:
         st.dataframe(confusion_frame(outcome))
+        st.caption("Solid black line on the chart = slider position.")
     with b:
         st.altair_chart(profit_curve(y, scores, cells, chosen, oof_threshold, break_even), width="stretch")
     st.caption("The slider explores validation outcomes only. The deployed threshold is the one chosen on "

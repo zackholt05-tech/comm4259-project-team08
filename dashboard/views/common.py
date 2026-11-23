@@ -69,6 +69,6 @@ def confusion_frame(outcome: dict) -> pd.DataFrame:
     """2x2 table in the course's layout: rows = actual, columns = predicted."""
     return pd.DataFrame(
         [[outcome["tn"], outcome["fp"]], [outcome["fn"], outcome["tp"]]],
-        index=["Actual: calm (0)", "Actual: high volatility (1)"],
-        columns=["Predicted: normal quoting (0)", "Predicted: defensive (1)"],
+        index=["Actual calm (0)", "Actual high vol (1)"],
+        columns=["Pred. normal (0)", "Pred. defensive (1)"],
     )

@@ -33,7 +33,7 @@ def render() -> None:
     long["class"] = long["class"].map({"calm": "Calm (0)", "positives": "High volatility (1)"})
     chart = alt.Chart(long).mark_bar().encode(
         x=alt.X("days:Q", stack="normalize", title="Share of days", axis=alt.Axis(format="%")),
-        y=alt.Y("period:N", title=None, sort=None),
+        y=alt.Y("period:N", title=None, sort=None, axis=alt.Axis(labelLimit=260)),
         color=alt.Color("class:N", title=None, scale=alt.Scale(range=["#4c78a8", "#c2463e"])),
         tooltip=["period", "class", "days"],
     ).properties(height=160)

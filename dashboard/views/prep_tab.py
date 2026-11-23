@@ -31,7 +31,8 @@ def render() -> None:
         rows = pd.concat([start, after], ignore_index=True)
         chart = alt.Chart(rows).mark_bar(color="#4c78a8").encode(
             x=alt.X("rows:Q", title="Rows", scale=alt.Scale(zero=False)),
-            y=alt.Y("label:N", sort=None, title=None), tooltip=["label", "rows"],
+            y=alt.Y("label:N", sort=None, title=None, axis=alt.Axis(labelLimit=300)),
+            tooltip=["label", "rows"],
         ).properties(height=180)
         st.altair_chart(chart, width="stretch")
     with right:
