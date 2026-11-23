@@ -17,7 +17,6 @@ from sklearn.metrics import precision_recall_curve, roc_curve
 
 from team8_volatility.commands import validate_report_inputs
 from team8_volatility.data.cache import load_snapshot, sha256
-from team8_volatility.notebook_checks import check_notebooks
 
 
 def plot_regime_diagnostics(root: Path) -> Path:
@@ -71,28 +70,32 @@ def plot_validation(root: Path) -> Path:
     return path
 
 
+ANALYSIS_NOTEBOOK = "notebooks/Project_Analysis.ipynb"
+
+
 def execute_notebooks(root: Path) -> dict:
-    validate_report_inputs(root)
-    sources = sorted((root / "notebooks").glob("*.ipynb"))
-    if not sources:
-        raise ValueError("No source notebooks found")
-    check_notebooks(sources)
+    """Run Project_Analysis.ipynb top to bottom on a fresh kernel and save its outputs in place.
+
+    The notebook rebuilds data, features, models and the dashboard snapshot itself, so it
+    needs only the committed raw snapshot. A copy also goes to reports/notebooks_executed/.
+    """
+    source = root / ANALYSIS_NOTEBOOK
+    if not source.is_file():
+        raise ValueError(f"Missing {ANALYSIS_NOTEBOOK}")
+    print(f"Executing {source.name} on a fresh kernel", flush=True)
+    notebook = nbformat.read(source, as_version=4)
+    client = NotebookClient(notebook, timeout=1800, kernel_name="python3",
+                            resources={"metadata": {"path": str(source.parent)}})
+    client.execute()
+    errors = [output for cell in notebook.cells for output in cell.get("outputs", [])
+              if output.get("output_type") == "error"]
+    if errors:
+        raise ValueError(f"{source.name} raised {len(errors)} error(s)")
+    nbformat.write(notebook, source)
     destination = root / "reports/notebooks_executed"
     destination.mkdir(parents=True, exist_ok=True)
-    outputs = []
-    for source in sources:
-        print(f"Executing cached notebook {source.name}", flush=True)
-        notebook = nbformat.read(source, as_version=4)
-        client = NotebookClient(
-            notebook, timeout=900, kernel_name="python3",
-            resources={"metadata": {"path": str(root)}},
-        )
-        client.execute()
-        path = destination / source.name
-        nbformat.write(notebook, path)
-        outputs.append(path.relative_to(root).as_posix())
-    check_notebooks(sources)
-    return {"executed_notebooks": outputs, "source_outputs_unchanged": True, "test_scored": False}
+    nbformat.write(notebook, destination / source.name)
+    return {"executed_notebook": ANALYSIS_NOTEBOOK, "test_scored": False}
 
 
 def package_appendix(root: Path) -> dict:

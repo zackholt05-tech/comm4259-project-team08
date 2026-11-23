@@ -16,6 +16,8 @@ __pycache__/
 build/
 dist/
 data/prepared/*
+!data/prepared/modeling.parquet
+!data/prepared/modeling.csv
 artifacts/*
 reports/figures/*
 reports/tables/*

@@ -1,0 +1,149 @@
+{
+  "best_model": "random_forest",
+  "selection_scenario": "medium",
+  "mlp_gate": {
+    "mlp": {
+      "rule_passed": true,
+      "adopted": false,
+      "team_override": "not_met",
+      "validation_expected_daily_profit": 192.64943457189014,
+      "best_candidate_profit": 182.1486268174475
+    }
+  },
+  "rule": "highest validation expected daily profit; ties by average precision",
+  "threshold_source": "purged training OOF, separately per P&L scenario",
+  "tuning_metric": "fold-mean OOF average precision (training only)",
+  "fit_start": "1990-10-15",
+  "fit_end": "2014-12-02",
+  "pnl_status": "team_placeholder_assumptions",
+  "pnl_units": "usd_per_trading_day",
+  "test_scored": false,
+  "vix_thresholds": {
+    "low": {
+      "threshold": 18.079999923706055,
+      "oof_expected_daily_profit": 298.18731117824774
+    },
+    "medium": {
+      "threshold": 16.93000030517578,
+      "oof_expected_daily_profit": -833.8368580060423
+    },
+    "high": {
+      "threshold": 14.5600004196167,
+      "oof_expected_daily_profit": -3028.09667673716
+    }
+  },
+  "models": {
+    "logistic": {
+      "params": {
+        "C": 0.1,
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "class_weight": null
+      },
+      "tuned": {
+        "C": 0.1
+      },
+      "thresholds": {
+        "low": {
+          "threshold": 0.29370788231283307,
+          "oof_expected_daily_profit": 177.1399798590131
+        },
+        "medium": {
+          "threshold": 0.010572123103495968,
+          "oof_expected_daily_profit": -933.8368580060423
+        },
+        "high": {
+          "threshold": 0.010572123103495968,
+          "oof_expected_daily_profit": -3082.8801611278955
+        }
+      },
+      "selected_k": 2
+    },
+    "decision_tree": {
+      "params": {
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "tuned": {
+        "max_depth": 3,
+        "min_samples_leaf": 20
+      },
+      "thresholds": {
+        "low": {
+          "threshold": 0.24838709677419354,
+          "oof_expected_daily_profit": 264.24974823766365
+        },
+        "medium": {
+          "threshold": 0.24838709677419354,
+          "oof_expected_daily_profit": -886.8076535750251
+        },
+        "high": {
+          "threshold": 0.00909090909090909,
+          "oof_expected_daily_profit": -3083.1822759315205
+        }
+      },
+      "selected_k": 2
+    },
+    "random_forest": {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 5,
+        "min_samples_leaf": 5,
+        "n_jobs": -1
+      },
+      "tuned": {
+        "max_depth": 5,
+        "min_samples_leaf": 5
+      },
+      "thresholds": {
+        "low": {
+          "threshold": 0.34409774730591686,
+          "oof_expected_daily_profit": 231.3192346424975
+        },
+        "medium": {
+          "threshold": 0.017240688894322377,
+          "oof_expected_daily_profit": -934.1389728096676
+        },
+        "high": {
+          "threshold": 0.017240688894322377,
+          "oof_expected_daily_profit": -3083.1822759315205
+        }
+      },
+      "selected_k": 2
+    },
+    "mlp": {
+      "params": {
+        "hidden_layer_sizes": [
+          32,
+          16
+        ],
+        "max_iter": 500,
+        "early_stopping": false,
+        "alpha": 0.0001
+      },
+      "tuned": {
+        "alpha": 0.0001
+      },
+      "thresholds": {
+        "low": {
+          "threshold": 9.132051334285281e-12,
+          "oof_expected_daily_profit": 206.6465256797583
+        },
+        "medium": {
+          "threshold": 1.9618532089701363e-14,
+          "oof_expected_daily_profit": -913.9979859013092
+        },
+        "high": {
+          "threshold": 1.5530521558258792e-36,
+          "oof_expected_daily_profit": -3083.081570996979
+        }
+      },
+      "selected_k": 2
+    }
+  },
+  "pnl_evidence": {
+    "basis": "training days only; daily std of SPX log returns over t+1..t+20, percent",
+    "median_daily_move_pct_calm": 0.7020577540100698,
+    "median_daily_move_pct_high_vol": 1.4908150567776375
+  }
+}

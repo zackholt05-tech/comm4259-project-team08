@@ -3,6 +3,8 @@ repos:
     rev: 0.8.1
     hooks:
       - id: nbstripout
+        # The graded analysis notebook is committed with outputs for Prof. Li and the TAs.
+        exclude: '^notebooks/Project_Analysis\.ipynb$'
   - repo: local
     hooks:
       - id: ruff
@@ -15,3 +17,4 @@ repos:
         entry: python -m team8_volatility.notebook_checks
         language: system
         files: '\.ipynb$'
+        exclude: '^notebooks/Project_Analysis\.ipynb$'
