@@ -13,7 +13,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     data = sub.add_parser("data")
     data.add_argument("--refresh", action="store_true", help="Create a new immutable raw snapshot")
-    for name in ("features", "baseline", "diagnose-baseline", "notebooks", "appendix"):
+    for name in ("features", "baseline", "models", "export-dashboard", "diagnose-baseline",
+                 "notebooks", "appendix"):
         sub.add_parser(name)
     freeze = sub.add_parser("freeze", help="Freeze fitted runs after validation selection; no test scoring")
     freeze.add_argument("--runs", nargs="+", required=True)
@@ -36,6 +37,12 @@ def main(argv=None):
         _, _, result = prepare_features(root, config)
     elif args.command == "baseline":
         result = run_baseline(root, config)
+    elif args.command == "models":
+        from team8_volatility.model_selection import run_models
+        result = run_models(root, config)
+    elif args.command == "export-dashboard":
+        from team8_volatility.dashboard_export import export_dashboard
+        result = export_dashboard(root, config)
     elif args.command == "diagnose-baseline":
         from team8_volatility.diagnostic_reports import run_baseline_diagnostics
         result = run_baseline_diagnostics(root, config)

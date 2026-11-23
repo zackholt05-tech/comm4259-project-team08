@@ -1,0 +1,4 @@
+scenario,daily_volume_usd,half_spread_bps,defensive_spread_multiplier,defensive_flow_retained,inventory_usd,defensive_inventory_fraction,calm_adverse_move_pct,turbulent_adverse_move_pct,profit_TN,profit_FP,profit_FN,profit_TP,break_even_probability
+low,50000000,0.5,1.5,0.4,2000000,0.5,0.05,0.25,1500.0,1000.0,-2500.0,-1000.0,0.25
+medium,50000000,0.5,1.5,0.4,2000000,0.5,0.05,0.5,1500.0,1000.0,-7500.0,-3500.0,0.1111111111111111
+high,50000000,0.5,1.5,0.4,2000000,0.5,0.05,1.0,1500.0,1000.0,-17500.0,-8500.0,0.05263157894736842

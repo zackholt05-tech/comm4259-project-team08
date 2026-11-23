@@ -1,0 +1,11 @@
+step_id,issue,decision,alternative_rejected,reason_with_evidence
+S1,Sources trade on different calendars (FRED DFF includes weekends; holidays differ),Align every source to SPX trading sessions,TEAM TO WRITE,TEAM TO WRITE (evidence: Preparation tab S1 row counts)
+S2,FRED series have holiday/reporting gaps on the SPX calendar,Forward-fill FRED gaps for at most 5 sessions; never back-fill,TEAM TO WRITE,TEAM TO WRITE (evidence: Data tab missing-values table)
+S3,Data would not be known at the 4 p.m. decision time,"Delay VIX/USD by 1 session and FRED by 2 sessions (classroom assumption, not verified vintages)",TEAM TO WRITE,TEAM TO WRITE
+S4,"WTI oil closed negative on 2020-04-20, so a log return is undefined",Use the symmetric 5-day oil change; keep the negative price,TEAM TO WRITE,TEAM TO WRITE (evidence: Preparation tab oil chart)
+S5,Rolling features (200-day average) are undefined at the start,Drop the first 199 sessions as warm-up,TEAM TO WRITE,TEAM TO WRITE
+S6,20-day forward labels overlap the next period,Purge the last 20 sessions of train and validation,TEAM TO WRITE,TEAM TO WRITE
+S7,The newest rows do not have 20 future sessions yet,Hold out rows with incomplete labels (no target imputation),TEAM TO WRITE,TEAM TO WRITE
+S8,Target threshold could leak future information,75th percentile of forward volatility on training rows only,TEAM TO WRITE,TEAM TO WRITE
+S9,"A few predictor values remain missing (oil, USD)",Median-impute inside each fitted pipeline using training medians,TEAM TO WRITE,TEAM TO WRITE
+S10,Features have different scales; regime label is categorical,"Standardize, fit KMeans regime on training data, one-hot encode it",TEAM TO WRITE,TEAM TO WRITE

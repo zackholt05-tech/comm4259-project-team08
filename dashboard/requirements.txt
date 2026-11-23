@@ -1,0 +1,6 @@
+# Dashboard only. Install from this folder: pip install -r requirements.txt
+# Works with Python 3.10-3.13.
+streamlit>=1.50,<2
+altair>=5.4,<7
+pandas>=2.2,<4
+numpy>=1.26,<3

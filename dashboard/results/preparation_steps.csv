@@ -1,0 +1,11 @@
+step_id,step,metric,before,after
+S1,Align all sources to the SPX trading calendar,rows (DFF raw file incl. weekends -> SPX sessions),13436,9266
+S2,Forward-fill FRED gaps up to 5 sessions (no back-fill),missing FRED values on the SPX calendar,957,4
+S3,"Publication lags (VIX/USD 1 session, FRED 2 sessions)",sessions of delay applied to VIX / FRED,0,1 / 2
+S4,Engineer 15 causal predictors (symmetric oil change keeps negative WTI),columns,9,15
+S5,Drop the 199-session rolling-window warm-up,rows,9266,9067
+S6,Purge the last 20 sessions of train and validation,rows,9067,9027
+S7,Hold out rows whose 20-day label is incomplete,rows,9027,9007
+S8,Label High_Vol_Event with the training-only 75th percentile,training cutoff (annualized forward vol) / training positive share,none,0.1836 / 25.0%
+S9,Median-impute remaining predictor gaps inside each fitted pipeline,missing predictor values,12,0
+S10,"Standardize, add KMeans regime, one-hot encode (training-only fit)",model input columns,15,17
