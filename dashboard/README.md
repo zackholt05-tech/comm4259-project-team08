@@ -9,7 +9,7 @@ A Streamlit app that answers four manager questions:
 
 ## Run it
 
-You need Python 3.10–3.13. You do not need the project's conda environment or the pipeline.
+You need Python 3.12 or 3.13 (both tested) and Streamlit 1.64 or newer. You do not need the project's conda environment or the pipeline.
 
 ```sh
 cd dashboard
