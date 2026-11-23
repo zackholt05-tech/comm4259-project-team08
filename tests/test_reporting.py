@@ -86,9 +86,18 @@ def test_extracted_appendix_reuses_frozen_data_without_network(tmp_path, monkeyp
     assert summary["cache_reused"] is True
 
 
-def test_source_notebooks_in_repository_are_output_free():
+def test_repository_has_one_executed_analysis_notebook_without_errors():
     from pathlib import Path
+
+    import nbformat
 
     from team8_volatility.notebook_checks import check_notebooks
 
-    check_notebooks(sorted(Path("notebooks").glob("*.ipynb")))
+    notebooks = sorted(Path("notebooks").glob("*.ipynb"))
+    assert [path.name for path in notebooks] == ["Project_Analysis.ipynb"]
+    notebook = nbformat.read(notebooks[0], as_version=4)
+    outputs = [output for cell in notebook.cells for output in cell.get("outputs", [])]
+    assert outputs, "Project_Analysis.ipynb is committed with outputs for graders"
+    assert not [output for output in outputs if output.get("output_type") == "error"]
+    with pytest.raises(ValueError, match="outputs"):
+        check_notebooks(notebooks)  # the strip guard still detects outputs; pre-commit exempts this file

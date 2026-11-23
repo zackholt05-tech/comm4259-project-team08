@@ -14,8 +14,7 @@ def summaries():
     features = {"rows": 761, "excluded": {"warmup": 199, "purge": 20, "incomplete_label": 20},
                 "training_volatility_cutoff": 0.18, "splits": {"train": {"positive_rate": 0.25}},
                 "predictor_missing": {"Oil_Ret_5d": 2, "USD_Ret_5d": 1}}
-    run = {"best_model": "random_forest", "models": {"random_forest": {"selected_k": 2}}}
-    return data, features, run
+    return data, features, 2
 
 
 def test_preparation_steps_chain_row_counts_and_columns():

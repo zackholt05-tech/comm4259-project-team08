@@ -40,7 +40,7 @@ def _check_models_run(root: Path, config: dict) -> dict:
     return run
 
 
-def missing_table(data_summary: dict, features_summary: dict) -> pd.DataFrame:
+def missing_table(data_summary: dict) -> pd.DataFrame:
     """Missing values per raw variable at each preparation stage."""
     rows = []
     for name, aligned_name in RAW_TO_ALIGNED.items():
@@ -57,7 +57,7 @@ def missing_table(data_summary: dict, features_summary: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def preparation_steps(data_summary: dict, features_summary: dict, run: dict) -> pd.DataFrame:
+def preparation_steps(data_summary: dict, features_summary: dict, selected_k: int) -> pd.DataFrame:
     """Before/after effect of each decision-table step, computed from pipeline summaries."""
     fills = data_summary["filling_and_lags"]
     aligned_rows = data_summary["rows"]
@@ -65,7 +65,6 @@ def preparation_steps(data_summary: dict, features_summary: dict, run: dict) -> 
     after_warmup = aligned_rows - excluded["warmup"]
     after_purge = after_warmup - excluded["purge"]
     predictor_missing = sum(features_summary["predictor_missing"].values())
-    best = run["best_model"]
     return pd.DataFrame([
         {"step_id": "S1", "step": "Align all sources to the SPX trading calendar",
          "metric": "rows (DFF raw file incl. weekends -> SPX sessions)",
@@ -93,7 +92,7 @@ def preparation_steps(data_summary: dict, features_summary: dict, run: dict) -> 
          "metric": "missing predictor values", "before": predictor_missing, "after": 0},
         {"step_id": "S10", "step": "Standardize, add KMeans regime, one-hot encode (training-only fit)",
          "metric": "model input columns", "before": len(FEATURES),
-         "after": len(FEATURES) + int(run["models"][best]["selected_k"])},
+         "after": len(FEATURES) + int(selected_k)},
     ])
 
 
@@ -152,12 +151,13 @@ def export_dashboard(root: Path, config: dict) -> dict:
     for name, value in files.items():
         write_json(out / name, value)
     frames = {
-        "missing_values.csv": missing_table(data_summary, features_summary),
-        "preparation_steps.csv": preparation_steps(data_summary, features_summary, run),
+        "missing_values.csv": missing_table(data_summary),
+        "preparation_steps.csv": preparation_steps(
+            data_summary, features_summary, run["models"][run["best_model"]]["selected_k"]),
         "oil_example.csv": oil_example(aligned),
         "pnl_scenarios.csv": pd.DataFrame(scenario_table(config)),
         "model_comparison.csv": pd.read_csv(tables / "model_comparison_validation.csv"),
-        "model_tuning.csv": pd.read_csv(tables / "model_tuning.csv"),
+        "model_tuning.csv": pd.read_csv(tables / "model_tuning.csv").drop(columns="seconds"),
         "validation_predictions.csv": pd.read_csv(tables / "validation_predictions.csv"),
         "permutation_importance.csv": pd.read_csv(tables / "best_model_permutation_importance_validation.csv"),
         "gmm_profiles_train.csv": pd.read_csv(tables / "gmm_profiles_train.csv"),
@@ -165,7 +165,7 @@ def export_dashboard(root: Path, config: dict) -> dict:
         "gmm_selection.csv": pd.read_csv(tables / "gmm_selection.csv"),
     }
     for name, frame in frames.items():
-        frame.to_csv(out / name, index=False)
+        frame.to_csv(out / name, index=False, float_format="%.10g")  # drop thread-order float noise
     modeling.join(audit).to_csv(root / "data/prepared/modeling.csv")
     decision_table = root / "docs/decision_table.csv"
     if decision_table.is_file():
