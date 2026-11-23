@@ -35,6 +35,20 @@ def test_break_even_edge_cases_and_missing_inputs():
         daily_profit_cells({k: v for k, v in MEDIUM.items() if k != "inventory_usd"})
 
 
+def test_credit_spread_multipliers_use_training_labels_only():
+    from team8_volatility.pnl import credit_spread_multipliers
+
+    frame = pd.DataFrame({
+        "Split": ["train"] * 6 + ["validation", "test"],
+        "High_Vol_Event": [0, 0, 0, 1, 1, np.nan, 1, 1],
+        "Credit_Spread": [1.0, 2.0, 3.0, 3.0, 5.0, 99.0, 99.0, 99.0],
+    })
+    # Calm median 2.0; training event spreads 3.0 and 5.0 (unlabeled, validation, test ignored).
+    assert credit_spread_multipliers(frame, (0.5, 1.0)) == pytest.approx({0.5: 2.0, 1.0: 2.5})
+    with pytest.raises(ValueError, match="calm and event"):
+        credit_spread_multipliers(frame[frame["High_Vol_Event"] != 1])
+
+
 def test_expected_daily_profit_averages_the_four_cells():
     from team8_volatility.pnl import expected_daily_profit
 
