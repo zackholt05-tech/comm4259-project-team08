@@ -26,20 +26,31 @@ docs/project_plan.md and docs/assumptions_and_deviations.md before work.
   validation/test. Regime profiles and target-dependent exploration use train only.
 - Test performance is frozen and scored once through the explicit final command.
   Do not invoke that command, delete the scoring ledger, or change a frozen run
-  during routine baseline/report/CI work.
+  during routine baseline/report work.
 
 ## Workflow
 
 Reusable code in src; six thin CRISP-DM notebooks import it. make data, features,
 baseline, check, notebooks, appendix reproduce results in order. The data/raw
 snapshot is committed; data/prepared, artifacts and executed copies are ignored.
-Source notebook outputs are stripped by pre-commit. Offline pytest disables sockets; never call live providers from tests.
+Source notebook outputs are stripped by pre-commit. Offline pytest disables
+sockets; never call live providers from tests.
 
-Use issue-linked feature branches and PRs, with at least one teammate approval and
-passing Ruff/pytest before merge. All teammates contribute analysis and writing.
+Follow the Git rules below: work reaches main only through a pull request from the
+author's own branch that a different teammate reviews and merges, with Ruff/pytest
+passing. All teammates contribute analysis and writing.
 Never invent counts, metrics, profits or persona findings. Costs TP=1 FP=1 FN=10
 TN=0 are hypothetical normalized assumptions; they are not observed P&L.
 
 Ask the user before public visibility, target/split changes, or paid data. External
 data approval by the instructor is unconfirmed. Document source gaps, dates, and
 proposal differences. Do not add `.remember`, secrets, or Office lock files to Git.
+
+## Git rules
+- Work only on my own branch. Never commit to main or delete a branch.
+- Before work and after every merge: switch to main, pull, switch to my
+  branch, and run git merge main --no-edit.
+- Add only the files I name. Never git add . or git add -A.
+- Never merge a pull request, force push, or run git reset --hard.
+- Never commit files over 100 MB, .env files, or keys.
+- Show every git command before running it.

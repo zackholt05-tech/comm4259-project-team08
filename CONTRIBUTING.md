@@ -47,8 +47,8 @@ before changing the target, split dates, public visibility, or data budget.
 
 Change `requirements.in` deliberately, then regenerate the universal Python 3.12
 lock with `uv pip compile requirements.in --python-version 3.12 --universal
---output-file requirements.txt`. Install the lock and verify Mac/Windows CI before
-merging. Review every dependency update; do not commit platform-specific `pip freeze`
+--output-file requirements.txt`. Install the lock and run `make check` on Mac and Windows
+before merging. Review every dependency update; do not commit platform-specific `pip freeze`
 output over the universal lock. Record config/snapshot changes and rerun downstream
 commands; stale checksums deliberately stop mixed runs.
 
