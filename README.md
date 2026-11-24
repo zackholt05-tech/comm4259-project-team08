@@ -45,8 +45,9 @@ Slowing down for nothing costs $400; not slowing down in a storm costs $4,100, a
 Losing $400 often beats losing $4,100 rarely, so the desk goes defensive once the storm chance passes about
 9%. That $4,100 is tail risk: low odds, but tail events happen and can liquidate a desk, so they must always
 be priced in. Our three cases
-are three kinds of storms: low (a mild sell-off), medium (a typical stress week) and high (a 2008-style
-crisis, where the desk stays defensive every day). The dollar inputs ($50M daily volume, $2M inventory)
+are three kinds of storms. Low is a mild dip, like a 2–3% drop in the S&P 500 or Nasdaq with the VIX in
+the low 20s at most. Medium is crazier: a 5–7% drop with the VIX in the mid-to-high 20s. High is a full
+systemic crash of 8% or more with the VIX above 35–40, where the desk stays defensive every day. The dollar inputs ($50M daily volume, $2M inventory)
 are assumptions for a mid-size desk, not real P&L; what matters is the gap between the two mistakes,
 tested across all three cases.
 
@@ -58,25 +59,30 @@ we keep the VIX rule.
 ## 3. The data
 
 We use eight daily signals from Yahoo Finance and FRED: 9,266 trading days (1990 to October 2026), 9,007
-usable after cleaning, in three buckets:
+usable after cleaning, in two buckets:
 
-- **Fear gauges: credit spreads, then the VIX.** The Goldman traders I worked with always watched rates,
-  oil, the VIX and above all credit spreads. This summer's thesis was that spreads were too tight and would
-  widen; they did, and volatility and corrections followed. Widening spreads typically turn sentiment
-  negative because they are seen as a recession signal, which likely matters most in extreme stress. In
-  our 1990–2014 data, after the sharpest credit widening a storm followed 45% of the time, versus 18%
-  otherwise.
-- **Economy and rates.** The 10-year Treasury yield, the 10-year minus 2-year gap, the fed funds rate,
-  oil and the U.S. dollar.
-- **The market's own behavior.** Recent S&P 500 returns and trading volume.
+- **Economy, rates and credit.** The entire yield curve is crucial (the 10-year yield and the 10-year minus
+  2-year gap), along with the fed funds rate, oil and the dollar; a strong dollar shows people flying to
+  quality, like cash. Credit spreads belong here too, and they matter most. The Goldman traders I worked with
+  always watched rates, oil, the VIX and above all credit spreads. This summer's thesis was that spreads were
+  too tight and would widen; they did, and volatility and corrections followed. Credit spreads are a
+  historical recession indicator: major recessions have come with a big widening, because a heavier debt
+  burden hurts businesses' operations and performance. Widening spreads turn sentiment negative, which likely
+  matters most in extreme stress. In our 1990–2014 data, after the sharpest credit widening a storm followed
+  45% of the time, versus 18% otherwise.
+- **The market's own behavior.** This is where sentiment shows up. The VIX, recent S&P 500 returns, the
+  50- and 200-day moving averages and recent volatility move together, and all of it shows up in volume.
 
 A "storm" means the next 20 trading days land in the roughest 25% of 1990–2014, a typical daily move above
-about 1.2%. We train on 1990–2014, compare models on 2015–2019 and keep 2020–present untouched for the
-final test, using only what was known by 4 p.m. each day. Anything else is data leakage, like studying
-from the actual exam: the score proves nothing, just as anyone can "predict" 2008 in hindsight. The data issue that matters most is extreme crash days: they are rare but drive the biggest
-losses, which is the tail risk again, and the model has few of them to learn from. One caveat: today's
-FRED histories may include later revisions, so our economic inputs can be cleaner than what a desk saw live.
-
+about 1.2%. We train on 1990–2014, compare models on 2015–2019 and keep 2020–present untouched for the final
+test, using only what was known by 4 p.m. each day. Anything else is data leakage, like studying from the
+actual exam: the score proves nothing, just as anyone can "predict" 2008 in hindsight. Data quality matters
+a lot. The past never repeats exactly, but you have to use it to be ready for the future, and in a crisis
+these signals show what happened in similar regimes. Bad data gives false signals: volatility looks less
+dangerous, or spreads look tighter, than they really are. Latency is even worse: on a live desk, being wrong
+by seconds or minutes means the market moves before you can adjust your book. So never trust any model
+blindly; it is a gauge, and the desk still needs its own judgment. One caveat: today's FRED histories may
+include later revisions, so our economic inputs can be cleaner than what a desk saw live.
 
 Evidence (Dashboard tab 1; Notebook sections b–c; `data/DATA_DICTIONARY.md`):
 - Yahoo Finance (S&P 500, VIX, U.S. Dollar Index) and FRED (10-year yield, 10y–2y spread, Baa spread,
