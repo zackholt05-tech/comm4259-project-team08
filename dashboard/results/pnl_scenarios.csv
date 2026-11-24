@@ -1,4 +1,4 @@
-scenario,daily_volume_usd,half_spread_bps,defensive_spread_multiplier,defensive_flow_retained,inventory_usd,defensive_inventory_fraction,calm_adverse_move_pct,turbulent_adverse_move_pct,profit_TN,profit_FP,profit_FN,profit_TP,break_even_probability
-low,50000000,0.5,1.5,0.4,2000000,0.5,0.05,0.25,1500,1000,-2500,-1000,0.25
-medium,50000000,0.5,1.5,0.4,2000000,0.5,0.05,0.5,1500,1000,-7500,-3500,0.1111111111
-high,50000000,0.5,1.5,0.4,2000000,0.5,0.05,1,1500,1000,-17500,-8500,0.05263157895
+scenario,daily_volume_usd,half_spread_bps,defensive_spread_multiplier,defensive_flow_retained_calm,defensive_flow_retained_turbulent,inventory_usd,defensive_inventory_fraction,calm_adverse_move_pct,turbulent_adverse_move_pct,profit_TN,profit_FP,profit_FN,profit_TP,break_even_probability
+low,503000000,3.63,1.4,0,0.75,25150000,0.71,0.484,1.026,60863,-86425.46,-75450,8510.76,0.6369252186
+medium,503000000,3.63,1.6,0,0.75,25150000,0.71,0.484,1.321,60863,-86425.46,-149642.5,-16777.565,0.5257421921
+high,503000000,3.63,2.3,0,0.75,25150000,0.71,0.484,1.742,60863,-86425.46,-255524,3905.795,0.362138798

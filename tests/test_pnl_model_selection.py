@@ -8,7 +8,8 @@ import pytest
 
 MEDIUM = {
     "daily_volume_usd": 50_000_000, "half_spread_bps": 0.5, "defensive_spread_multiplier": 1.5,
-    "defensive_flow_retained": 0.4, "inventory_usd": 2_000_000, "defensive_inventory_fraction": 0.5,
+    "defensive_flow_retained_calm": 0.4, "defensive_flow_retained_turbulent": 0.4,
+    "inventory_usd": 2_000_000, "defensive_inventory_fraction": 0.5,
     "calm_adverse_move_pct": 0.05, "turbulent_adverse_move_pct": 0.5,
 }
 
@@ -22,6 +23,30 @@ def test_profit_cells_and_break_even_match_hand_calculation():
     assert cells == pytest.approx({"TN": 1500, "FP": 1000, "FN": -7500, "TP": -3500})
     assert cost_matrix(MEDIUM) == pytest.approx({"TN": -1500, "FP": -1000, "FN": 7500, "TP": 3500})
     assert break_even_probability(MEDIUM) == pytest.approx(500 / 4500)
+
+
+def test_flow_retained_differs_by_market_state():
+    from team8_volatility.pnl import break_even_probability, daily_profit_cells, spread_revenue
+
+    # Calm-day defensive flow 0: FP = 0 - 1M * 0.05% = -500; TP keeps 0.4 * 1.5 * 2,500 - 5,000.
+    params = {**MEDIUM, "defensive_flow_retained_calm": 0.0}
+    assert spread_revenue(params) == pytest.approx(
+        {"normal": 2500, "defensive_calm": 0, "defensive_turbulent": 1500})
+    cells = daily_profit_cells(params)
+    assert cells == pytest.approx({"TN": 1500, "FP": -500, "FN": -7500, "TP": -3500})
+    assert break_even_probability(params) == pytest.approx(2000 / 6000)
+
+
+def test_adverse_move_ratios_use_training_labels_only():
+    from team8_volatility.pnl import adverse_move_ratios
+
+    frame = pd.DataFrame({
+        "Split": ["train"] * 6 + ["validation", "test"],
+        "High_Vol_Event": [0, 0, 0, 1, 1, np.nan, 1, 1],
+        "Forward_Vol": [0.1, 0.2, 0.3, 0.4, 0.6, 9.0, 9.0, 9.0],
+    })
+    # Calm median 0.2; training event vols 0.4 and 0.6 (unlabeled, validation, test ignored).
+    assert adverse_move_ratios(frame, (0.0, 1.0)) == pytest.approx({0.0: 2.0, 1.0: 3.0})
 
 
 def test_break_even_edge_cases_and_missing_inputs():

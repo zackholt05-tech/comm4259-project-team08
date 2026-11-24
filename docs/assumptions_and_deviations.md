@@ -162,8 +162,11 @@ follow-up work. Do not change costs or targets merely to improve this result.
   high scenario is always-defensive by construction, for every model.
 - **Limits.** The Baa spread is a credit-stress proxy, not a measured equity quote spread. The values were
   set from training-period market data before the pipeline was rerun, not chosen from model results; the
-  validation results under the old placeholders were already known. `dashboard/results/`, the notebook and
-  the README evidence numbers still show the old values until Zack reruns `make all` and `make notebooks`.
+  validation results under the old placeholders were already known.
+- **Superseded.** Later the same day the other P&L inputs were replaced too (see "Sourced P&L inputs"
+  below), so the cells table and the high-case note above describe the earlier placeholder inputs. The
+  spread multipliers are unchanged. `dashboard/results/`, the notebook and the README evidence were rerun
+  with the final inputs.
 
 ### Business justification (Antranig's own words, spelling and grammar edited with AI)
 
@@ -198,3 +201,54 @@ stay alive. As Paul Tudor Jones once quoted from his grandfather, "you're only w
 check for tomorrow." The biggest banks during high-stress periods like the Great Financial Crisis didn't
 survive because they took major risk during these crazy periods; they survived because they focused on
 preservation.
+
+## Sourced P&L inputs (2026-11-23, Zack)
+
+- **What changed.** Every remaining AI placeholder in `config.yaml → pnl.scenarios` is replaced with
+  a value from a published study or the training data. The one input with no published value (flow kept
+  on calm days) is stated as the team's assumption. Antranig's spread multipliers (1.4 / 1.6 / 2.3) are
+  unchanged. The AI searched the literature and proposed the options; Zack chose them (see `AI_USE_LOG.md`).
+- **Formula change.** The share of flow kept when quoting defensively now depends on the true market
+  state: `defensive_flow_retained_calm` (FP cell) and `defensive_flow_retained_turbulent` (TP cell),
+  computed by `pnl.spread_revenue`. Reason: the only published retention figures come from stress
+  periods, when every dealer widens together. Applied to calm days as well, they make defensive quoting
+  earn more than normal quoting (r × m = 1.05 / 1.20 / 1.72), so every scenario would be always-defensive.
+  Prof. Li's structure (revenue = volume × spread, loss = inventory × adverse move) is kept.
+- **What decides the threshold.** With the calm loss tied to spread revenue (below),
+  p* = [(1 − r_calm·m) − π(1 − f)] / [(1 − r_calm·m) + (r_turb·m − 1) + π(1 − f)(k − 1)], where π is
+  the adverse-selection share of the spread and k the turbulent/calm adverse-move ratio. Volume,
+  spread and inventory set the dollar scale only.
+
+| Input | Value | Source (verbatim figure) | Type |
+|---|---|---|---|
+| `daily_volume_usd` | 503,000,000 | 1% of SPY volume. State Street Global Advisors, "SPY liquidity: flexibility to navigate any market" (Aug 2026): SPY "averaged $50.3B in daily notional trading volume during the first half of 2026". 1% is the team's mid-size desk share, inside the per-firm range implied by the SEC Order Competition Rule proposal, Rel. 34-96495 (2023; six wholesalers "23.9%" of share volume) and Brogaard, Hendershott & Riordan (2014, *RFS*; 26 HFT firms about 42% of large-stock volume) | Scale only |
+| `half_spread_bps` | 3.63 | Hendershott, Jones & Menkveld (2011, *JF* 66(1)), "Does Algorithmic Trading Improve Liquidity?", Table I, largest-cap quintile (NYSE, Dec 2002–Jul 2003): effective half-spread 3.63 bps (quoted 5.19) | Scale only |
+| `inventory_usd` | 25,150,000 | 5% of daily volume. Kirilenko, Kyle, Samadi & Tuzun (2017, *JF* 72(3)), CFTC version May 2014, p. 9: a market maker's end-of-day position "cannot exceed 5% of its total trading volume for that day". Brogaard, Hendershott & Riordan (2014), ECB WP 1602: "end-of-day inventories are roughly five to seven percent of trading volume" | Scale only |
+| `calm_adverse_move_pct` | 0.484 | Set so inventory × calm move = the adverse-selection share of spread revenue, π = 2.42 / 3.63 = 0.667 (Hendershott, Jones & Menkveld 2011, Table I: realized half-spread 1.21 bps, adverse-selection component 2.42 bps, 5-minute horizon). Check: below the 0.70% median calm-day daily volatility in training | Sourced, derived |
+| `turbulent_adverse_move_pct` | 1.026 / 1.321 / 1.742 | Calm move × k. k = training next-20-day volatility on event days at p50 / p75 / p90 ÷ calm-day median = 2.123 / 2.732 / 3.599 → 2.12 / 2.73 / 3.60 (`pnl.adverse_move_ratios`, 1990-10-15 to 2014-12-02, 6,082 labeled days), same method as the spread multiplier | Training data |
+| `defensive_spread_multiplier` | 1.4 / 1.6 / 2.3 | Unchanged (Antranig, section above) | Training data |
+| `defensive_flow_retained_turbulent` | 0.75 | Raman, Robe & Yadav (2012), "Electronic Market Makers, Trader Anonymity and Market Fragility", CFTC working paper, Table 9: electronic market makers' share of liquidity-provision volume 35.23% pre-Lehman → 26.54% (Oct 14–Nov 30, 2008); 26.54 / 35.23 = 0.75. Kirilenko et al. (Flash Crash day) give 0.84–0.86 | Sourced, indirect |
+| `defensive_flow_retained_calm` | 0.0 | **Team assumption; no published value found.** On a calm day the defensive desk alone quotes 1.4–2.3× wider than competitors; under price priority a quote behind the best price trades only after better-priced depth is used. Large-cap trades already fill inside the quote on average (effective 3.63 vs quoted 5.19 bps, Hendershott et al. Table I). 0 is a bound | Team assumption |
+| `defensive_inventory_fraction` | 0.71 | Indirect. Kirilenko et al., p. 13: market makers' inventory half-life fell "from about 175 seconds during May 3-5 to about 90 seconds on May 6"; with unchanged shocks, inventory scale falls by √(90/175) ≈ 0.71. Adjusted for that day's 1.8× volume the estimate is closer to 1 | Sourced, indirect |
+
+- **Resulting daily P&L cells (USD).** Generated from `config.yaml` with `pnl.scenario_table`.
+
+| Scenario | TN | FP | FN | TP | Break-even p* |
+|---|---:|---:|---:|---:|---:|
+| low | 60,863 | -86,425 | -75,450 | 8,511 | 0.637 |
+| medium | 60,863 | -86,425 | -149,642 | -16,778 | 0.526 |
+| high | 60,863 | -86,425 | -255,524 | 3,906 | 0.362 |
+
+- **Limits.** Hendershott et al. measure NYSE large caps in 2003, not SPY; spreads have narrowed since
+  (Conrad & Wahal 2020, *JFE*, report about 2 bps by 2015), which changes the dollar scale but not p*.
+  No study found measures price impact in high- vs low-volatility markets directly, so k assumes the
+  adverse loss scales with realized volatility. Raman, Robe & Yadav study WTI crude oil futures and
+  Kirilenko et al. E-mini futures, not S&P 500 stocks. The calm-day flow (0) and the inventory fraction
+  (0.71) are the weakest inputs. All values were set from the sources and training data before the
+  rerun; validation results under the earlier placeholder values were already known.
+- **The calm-day flow decides the threshold.** Zack compared three values before any validation run:
+  0 (p* 0.637 / 0.526 / 0.362), 0.75 ÷ m (p* 0.11 / 0.07 / 0.04) and 1 ÷ m (p* 0 in every scenario).
+  He chose 0 on price-priority grounds, from the cost cells and p* only, not from model results.
+- **Why a false alarm now costs more than a missed storm (low and medium).** With calm-day flow 0 and
+  inventory kept 0.71, a defensive calm day earns no spread revenue yet still carries 71% of the
+  inventory loss. Medium case: a false alarm costs $147,288 a day and a missed storm $132,865.
