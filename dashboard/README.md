@@ -1,11 +1,16 @@
 # Team 8 dashboard
 
-A Streamlit app that answers four manager questions:
+A Streamlit app that answers five manager questions:
 
 1. **Data:** what data do we have, and how good is it?
 2. **Preparation:** what did we do to the data, and why?
-3. **Model and value:** how well does the model work, and what is it worth? This tab has a threshold slider and a P&L scenario selector.
-4. **Market regimes:** which market regimes do we see? (descriptive analytics)
+3. **Model and value:** how well does the model work, and what is it worth? This tab has a threshold slider and a P&L scenario selector. Under "Where does the value come from?" it also shows:
+   - P&L by scenario for every policy, with the best model outlined;
+   - a warning timeline of the best model's validation probability against the selected scenario's threshold, with actual high-volatility days shaded;
+   - cumulative validation P&L of the best model, the VIX rule, always-normal and always-defensive quoting;
+   - a robustness heatmap over the two weakest P&L inputs (r_calm × f) showing which classifier would be selected, with the team's choice outlined.
+4. **Market regimes:** which market regimes do we see? (descriptive analytics) Each regime carries the team's persona name and description.
+5. **Latest signal:** what do the training-fit best model and the VIX rule say about the newest unlabeled sessions, in each P&L scenario? The tab states its limits: the model was fit on 1990-2014 training data only; the dates sit in the frozen test window but have no outcomes, so no test performance is shown; the snapshot ends on the latest date shown; it is a classroom illustration, not trading advice.
 
 ## Run it
 
@@ -37,9 +42,22 @@ make all            # data, features, baseline, models, export-dashboard (about 
 make notebooks      # or run notebooks/Project_Analysis.ipynb, which also refreshes results/
 ```
 
-The decision table text on tab 2 comes from `docs/decision_table.csv`. The P&L inputs on tab 3 come from `config.yaml → pnl.scenarios`; they are team assumptions taken from published studies and training data (sources in `docs/assumptions_and_deviations.md`), not observed P&L.
+The decision table text on tab 2 comes from `docs/decision_table.csv`, and the persona names and descriptions on tab 4 come from `docs/regime_personas.csv` (both are the team's own writing). The P&L inputs on tab 3 come from `config.yaml → pnl.scenarios`; they are team assumptions taken from published studies and training data (sources in `docs/assumptions_and_deviations.md`), not observed P&L.
 
-The app contains no generative AI model and makes no decisions by itself. The threshold slider explores validation outcomes only. The threshold the model actually uses is chosen on training data.
+The app contains no generative AI model and makes no decisions by itself. The threshold slider explores validation outcomes only. The threshold the model actually uses is chosen on training data. No model performance on the 2020-present test period appears anywhere: tab 3 drops any `daily_pnl.csv` row outside the validation period, and tab 5 drops any `latest_signal.csv` row on or before the last labeled day. Each drop is shown as a warning.
+
+If one of the newer result files is missing, the affected section shows a warning to run `make export-dashboard` and the rest of the app still works.
+
+| Result file | Used by | Columns |
+| --- | --- | --- |
+| `regime_personas.csv` | tab 4 | `Regime_Cluster`, `Persona`, `Description` |
+| `daily_pnl.csv` | tab 3, cumulative P&L | `Date`, `scenario`, `policy`, `High_Vol_Event`, `defensive`, `pnl` |
+| `pnl_sensitivity.csv` | tab 3, robustness heatmap | `r_calm`, `f`, `scenario`, `policy`, `threshold`, `expected_daily_profit`, `break_even_probability`, `is_team_choice`, `selected` |
+| `latest_signal.csv` | tab 5 | `Date`, `policy`, `scenario`, `score`, `threshold`, `defensive` |
+
+## Testing the app against another results folder
+
+Set `DASHBOARD_RESULTS_DIR` to a copy of `results/` (for example one with synthetic files) and the app reads that folder instead. For example, `DASHBOARD_RESULTS_DIR=/path/to/copy streamlit run app.py`, or use `streamlit.testing.v1.AppTest` with the variable set. The variable is read once when the app starts, so use a fresh process for each folder.
 
 ## Files
 
@@ -47,5 +65,6 @@ The app contains no generative AI model and makes no decisions by itself. The th
 | --- | --- |
 | `app.py` | Page setup and tabs |
 | `views/common.py` | Data loaders and the confusion-matrix / P&L arithmetic used by the slider |
-| `views/data_tab.py`, `views/prep_tab.py`, `views/model_tab.py`, `views/regimes_tab.py` | One file per tab |
+| `views/data_tab.py`, `views/prep_tab.py`, `views/model_tab.py`, `views/regimes_tab.py`, `views/signal_tab.py` | One file per tab |
+| `views/value_extras.py` | The four extra charts on tab 3 (called from `model_tab.py`) |
 | `results/` | The snapshot written by `make export-dashboard` (with `manifest.json` checksums) |

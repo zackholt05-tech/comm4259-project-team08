@@ -12,7 +12,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from views import data_tab, model_tab, prep_tab, regimes_tab  # noqa: E402
+from views import data_tab, model_tab, prep_tab, regimes_tab, signal_tab  # noqa: E402
 from views.common import load_json, results_available  # noqa: E402
 
 st.set_page_config(page_title="Team 8 Volatility Dashboard", page_icon=":chart_with_upwards_trend:", layout="wide")
@@ -26,7 +26,7 @@ if not results_available():
 
 manifest = load_json("manifest.json")
 st.caption(f"Results generated {manifest['generated_at']} by `make export-dashboard`.")
-tabs = st.tabs(["1. Data", "2. Preparation", "3. Model and value", "4. Market regimes"])
+tabs = st.tabs(["1. Data", "2. Preparation", "3. Model and value", "4. Market regimes", "5. Latest signal"])
 with tabs[0]:
     data_tab.render()
 with tabs[1]:
@@ -35,3 +35,5 @@ with tabs[2]:
     model_tab.render()
 with tabs[3]:
     regimes_tab.render()
+with tabs[4]:
+    signal_tab.render()
