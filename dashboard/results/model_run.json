@@ -1,13 +1,13 @@
 {
-  "best_model": "random_forest",
+  "best_model": "logistic",
   "selection_scenario": "medium",
   "mlp_gate": {
     "mlp": {
-      "rule_passed": true,
+      "rule_passed": false,
       "adopted": false,
       "team_override": "not_met",
-      "validation_expected_daily_profit": 192.64943457189014,
-      "best_candidate_profit": 182.1486268174475
+      "validation_expected_daily_profit": 18129.25764135704,
+      "best_candidate_profit": 23517.990496768994
     }
   },
   "rule": "highest validation expected daily profit; ties by average precision",
@@ -15,21 +15,21 @@
   "tuning_metric": "fold-mean OOF average precision (training only)",
   "fit_start": "1990-10-15",
   "fit_end": "2014-12-02",
-  "pnl_status": "team_placeholder_assumptions",
+  "pnl_status": "team_assumptions_sourced",
   "pnl_units": "usd_per_trading_day",
   "test_scored": false,
   "vix_thresholds": {
     "low": {
-      "threshold": 18.079999923706055,
-      "oof_expected_daily_profit": 298.18731117824774
+      "threshold": 21.610000610351562,
+      "oof_expected_daily_profit": 19154.839750251762
     },
     "medium": {
-      "threshold": 16.93000030517578,
-      "oof_expected_daily_profit": -833.8368580060423
+      "threshold": 20.049999237060547,
+      "oof_expected_daily_profit": 3684.4744934541964
     },
     "high": {
-      "threshold": 14.5600004196167,
-      "oof_expected_daily_profit": -3028.09667673716
+      "threshold": 19.209999084472656,
+      "oof_expected_daily_profit": 5699.501611278927
     }
   },
   "models": {
@@ -45,16 +45,16 @@
       },
       "thresholds": {
         "low": {
-          "threshold": 0.29370788231283307,
-          "oof_expected_daily_profit": 177.1399798590131
+          "threshold": 0.6416286484140811,
+          "oof_expected_daily_profit": 14647.370130916419
         },
         "medium": {
-          "threshold": 0.010572123103495968,
-          "oof_expected_daily_profit": -933.8368580060423
+          "threshold": 0.44109330245382805,
+          "oof_expected_daily_profit": -6963.393206445103
         },
         "high": {
-          "threshold": 0.010572123103495968,
-          "oof_expected_daily_profit": -3082.8801611278955
+          "threshold": 0.3538923090515432,
+          "oof_expected_daily_profit": -15490.761324269912
         }
       },
       "selected_k": 2
@@ -70,16 +70,16 @@
       },
       "thresholds": {
         "low": {
-          "threshold": 0.24838709677419354,
-          "oof_expected_daily_profit": 264.24974823766365
+          "threshold": 0.314410480349345,
+          "oof_expected_daily_profit": 10598.30421752266
         },
         "medium": {
-          "threshold": 0.24838709677419354,
-          "oof_expected_daily_profit": -886.8076535750251
+          "threshold": 0.314410480349345,
+          "oof_expected_daily_profit": -5176.029055387696
         },
         "high": {
-          "threshold": 0.00909090909090909,
-          "oof_expected_daily_profit": -3083.1822759315205
+          "threshold": 0.24838709677419354,
+          "oof_expected_daily_profit": -5526.786708962762
         }
       },
       "selected_k": 2
@@ -97,16 +97,16 @@
       },
       "thresholds": {
         "low": {
-          "threshold": 0.34409774730591686,
-          "oof_expected_daily_profit": 231.3192346424975
+          "threshold": 0.49791464128289786,
+          "oof_expected_daily_profit": 15741.950811681772
         },
         "medium": {
-          "threshold": 0.017240688894322377,
-          "oof_expected_daily_profit": -934.1389728096676
+          "threshold": 0.38290802366392507,
+          "oof_expected_daily_profit": -3288.4519053373424
         },
         "high": {
-          "threshold": 0.017240688894322377,
-          "oof_expected_daily_profit": -3083.1822759315205
+          "threshold": 0.3440977473059168,
+          "oof_expected_daily_profit": -6188.251464249772
         }
       },
       "selected_k": 2
@@ -126,16 +126,16 @@
       },
       "thresholds": {
         "low": {
-          "threshold": 9.132051334285281e-12,
-          "oof_expected_daily_profit": 206.6465256797583
+          "threshold": 0.999945234007511,
+          "oof_expected_daily_profit": 9035.217280966774
         },
         "medium": {
-          "threshold": 1.9618532089701363e-14,
-          "oof_expected_daily_profit": -913.9979859013092
+          "threshold": 0.3716534672172771,
+          "oof_expected_daily_profit": -14243.978314199378
         },
         "high": {
-          "threshold": 1.5530521558258792e-36,
-          "oof_expected_daily_profit": -3083.081570996979
+          "threshold": 8.286839571952367e-09,
+          "oof_expected_daily_profit": -20871.891289023188
         }
       },
       "selected_k": 2

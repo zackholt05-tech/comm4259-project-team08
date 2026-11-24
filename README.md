@@ -5,8 +5,9 @@
 > **Status: scaffold for the team.** The course requires this memo to be the team's own writing.
 > Replace every "TEAM TO WRITE" block with your prose (about 1,000 words, two pages at most), then
 > delete this note and the "Evidence" bullets. Every number in the Evidence bullets was produced by
-> the code on 2026-11-23 with the **placeholder P&L values**; if the team changes `config.yaml →
-> pnl.scenarios`, rerun `make all` and `make notebooks` and update the numbers from the dashboard.
+> the code on 2026-11-23 with the **sourced P&L values** (sources in `docs/assumptions_and_deviations.md`);
+> if the team changes `config.yaml → pnl.scenarios`, rerun `make all` and `make notebooks` and update the
+> numbers from the dashboard.
 
 **MEMORANDUM**
 
@@ -20,9 +21,9 @@
 TEAM TO WRITE (3–4 sentences): the business problem, the preliminary result, the preliminary recommendation.
 
 Evidence (validation 2015–2019, medium P&L scenario, Dashboard tab 3):
-- Best model (random forest): $182/day; VIX rule: $210/day;
-  always defensive: $182/day; always normal: -$136/day.
-- The random forest's training-chosen threshold (0.0172) makes it defensive on 100% of validation days.
+- Best model (logistic regression): $23,518/day; VIX rule: $22,601/day;
+  always normal: $22,605/day; always defensive: -$73,767/day.
+- The logistic regression's training-chosen threshold (0.441) makes it defensive on 12.4% of validation days.
 
 ## 2. Business problem and success criteria
 
@@ -38,18 +39,20 @@ We judge models in dollars, not accuracy. Daily P&L per outcome (medium case):
 
 | | Calm market | Stormy market |
 |---|---|---|
-| Normal quoting | +$1,500 | −$7,500 |
-| Defensive quoting | +$1,100 | −$3,400 |
+| Normal quoting | +$60,863 | −$149,642 |
+| Defensive quoting | −$86,425 | −$16,778 |
 
-Slowing down for nothing costs $400; not slowing down in a storm costs $4,100, about ten times more.
-Losing $400 often beats losing $4,100 rarely, so the desk goes defensive once the storm chance passes about
-9%. That $4,100 is tail risk: low odds, but tail events happen and can liquidate a desk, so they must always
-be priced in. Our three cases
-are three kinds of storms. Low is a mild dip, like a 2–3% drop in the S&P 500 or Nasdaq with the VIX in
-the low 20s at most. Medium is crazier: a 5–7% drop with the VIX in the mid-to-high 20s. High is a full
-systemic crash of 8% or more with the VIX above 35–40, where the desk stays defensive every day. The dollar inputs ($50M daily volume, $2M inventory)
-are assumptions for a mid-size desk, not real P&L; what matters is the gap between the two mistakes,
-tested across all three cases.
+Slowing down for nothing costs $147,288 a day: quoting wide on a calm day loses almost every trade to
+competitors while the desk still holds most of its inventory. Not slowing down in a storm costs $132,865.
+In the medium case the two mistakes cost about the same, so the desk goes defensive once the storm chance
+passes about 53%. The storm cost is tail risk: low odds, but tail events happen and can liquidate a desk,
+so they must always be priced in. Our three cases are three kinds of storms. Low is a mild dip, like a
+2–3% drop in the S&P 500 or Nasdaq with the VIX in the low 20s at most; a missed storm costs $83,961, so
+the desk waits until the storm chance passes about 64%. Medium is crazier: a 5–7% drop with the VIX in the
+mid-to-high 20s. High is a full systemic crash of 8% or more with the VIX above 35–40; a missed storm costs
+$259,430, so the desk goes defensive once the storm chance passes about 36%. The dollar inputs ($503M daily
+volume, a 3.63 bp half-spread, $25M inventory) come from published studies of market makers, not the desk's
+real P&L; what matters is the gap between the two mistakes, tested across all three cases.
 
 Success, in a desk manager's words: risk management comes first. Before I trust this model, it must
 (a) lose less on stormy days than quoting normally every day, (b) earn more than playing it safe every
@@ -102,23 +105,26 @@ Evidence:
 - Candidate decisions: purged chronological splits and CV (decision table S6; Notebook c–d);
   training-only target cutoff (S8); P&L-based thresholds chosen on training out-of-fold predictions
   (Notebook d); the MLP gate judged not met (Notebook d).
-- Validation expected daily P&L by scenario (Dashboard tab 3; Notebook e):
-  - **low** (break-even p* = 0.250): logistic $856, decision_tree $844, random_forest $837, mlp $656, vix_rule $857, always normal $773, always defensive $637
-  - **medium** (break-even p* = 0.111): logistic $163, decision_tree $141, random_forest $182, mlp $193, vix_rule $210, always normal -$136, always defensive $182
-  - **high** (break-even p* = 0.053): logistic -$786, decision_tree -$727, random_forest -$727, mlp -$727, vix_rule -$929, always normal -$1,953, always defensive -$727
+- Validation expected daily P&L by scenario, with the sourced P&L inputs
+  (`docs/assumptions_and_deviations.md`; Dashboard tab 3; Notebook e):
+  - **low** (break-even p* = 0.637): logistic $36,385, decision_tree $27,540, random_forest $34,752, mlp $36,153, vix_rule $34,839, always normal $36,089, always defensive -$69,171
+  - **medium** (break-even p* = 0.526): logistic $23,518, decision_tree $18,085, random_forest $22,398, mlp $18,129, vix_rule $22,601, always normal $22,605, always defensive -$73,767
+  - **high** (break-even p* = 0.362): logistic $13,609, decision_tree $9,270, random_forest $10,223, mlp -$50,978, vix_rule $12,329, always normal $3,361, always defensive -$70,008
+- Selected model (highest medium-scenario validation P&L; the MLP gate is not met, MLP $18,129):
+  logistic regression, $23,518 a day. It quotes defensively on 12.4% of validation days;
+  always normal earns $22,605 and the VIX rule $22,601.
 - Ranking quality, validation ROC AUC: logistic regression 0.736, decision tree 0.667, random forest 0.753, MLP 0.738, VIX rule 0.745 (VIX rule uses the VIX level as the score).
 - Validation was used to choose the best model and to report results; the 2020–present test period
   remains untouched for the final presentation.
 
 ## 5. What we checked
 
-[TO FILL after section (f) runs: Section (f) of the notebook recomputes three numbers from the saved results — (1) ___, (2) ___, (3) ___ — and all three [matched / did not match] the dashboard.] AI (Claude) helped with the code, notebook and dashboard; the decision table, findings, regime personas and memo are the team's own writing, and the verification in section (f) will be too. AI_USE_LOG.md records four sessions and what the AI got wrong or added. Two examples show the checking: the AI's first model run crashed on NaN values and its generated notebook failed 8 Ruff checks, both fixed before any result was used; and the AI itself flagged that the MLP only "won" by quoting defensively almost every day, a recommendation we accepted. All reported results still use placeholder P&L values the AI chose, pending the team's agreed values.
+[TO FILL after section (f) runs: Section (f) of the notebook recomputes three numbers from the saved results — (1) ___, (2) ___, (3) ___ — and all three [matched / did not match] the dashboard.] AI (Claude) helped with the code, notebook and dashboard; the decision table, findings, regime personas and memo are the team's own writing, and the verification in section (f) will be too. AI_USE_LOG.md records seven entries and what the AI got wrong or added. Two examples show the checking: the AI's first model run crashed on NaN values and its generated notebook failed 8 Ruff checks, both fixed before any result was used; and the AI itself flagged that the MLP only "won" by quoting defensively almost every day, a recommendation we accepted. All reported results use the team's P&L values: Antranig set the defensive spread multipliers (1.4 / 1.6 / 2.3) from the training-period Baa credit spread, the other inputs come from published market-microstructure studies and the training data, and the calm-day flow kept when quoting defensively (0) is the team's own assumption (docs/assumptions_and_deviations.md).
 
 ## 6. Next steps before the final presentation
 
-TEAM TO WRITE. Candidates: final P&L values with business justification; why thresholds chosen on
-training data collapse toward "always defensive" (calibration over time); regime personas; one-time
-scoring of the frozen test period.
+TEAM TO WRITE. Candidates: how sensitive the ranking is to the two weakest P&L inputs (calm-day flow
+kept, inventory kept); regime personas; one-time scoring of the frozen test period.
 
 ---
 

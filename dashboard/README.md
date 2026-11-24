@@ -37,7 +37,7 @@ make all            # data, features, baseline, models, export-dashboard (about 
 make notebooks      # or run notebooks/Project_Analysis.ipynb, which also refreshes results/
 ```
 
-The decision table text on tab 2 comes from `docs/decision_table.csv`. The P&L inputs on tab 3 come from `config.yaml → pnl.scenarios`; they are team placeholder assumptions, not observed P&L.
+The decision table text on tab 2 comes from `docs/decision_table.csv`. The P&L inputs on tab 3 come from `config.yaml → pnl.scenarios`; they are team assumptions taken from published studies and training data (sources in `docs/assumptions_and_deviations.md`), not observed P&L.
 
 The app contains no generative AI model and makes no decisions by itself. The threshold slider explores validation outcomes only. The threshold the model actually uses is chosen on training data.
 

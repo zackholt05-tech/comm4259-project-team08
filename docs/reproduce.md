@@ -131,8 +131,9 @@ refreshing data, configuration, source code or the numerical runtime.
   by fold-mean OOF average precision on purged training CV. LSTM is out of scope for M2.
 - Probability and VIX thresholds maximize expected daily P&L on training OOF, separately
   for each `pnl.scenarios` case. OOF labels use each fold's training-derived cutoff.
-- The P&L inputs (volume, spread, inventory, adverse moves) are **team placeholder
-  assumptions**, not measured P&L. Daily outcomes overlap; no IID confidence intervals.
+- The P&L inputs (volume, spread, inventory, adverse moves, flow kept) are **team
+  assumptions** from published studies and training data (sources in
+  `assumptions_and_deviations.md`), not measured P&L. Daily outcomes overlap; no IID confidence intervals.
 - Metrics include trapezoidal PR AUC and average precision separately. Constant
   scores can have a misleading trapezoidal PR area; model-selection ties use AP.
 

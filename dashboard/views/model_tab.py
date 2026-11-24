@@ -69,7 +69,7 @@ def render() -> None:
             "and has not been scored. Thresholds are chosen on purged training predictions (1990-2014), "
             "never on validation.")
     names = list(scenarios.index)
-    scenario = st.radio("P&L scenario (team placeholder assumptions)", names, horizontal=True,
+    scenario = st.radio("P&L scenario (team assumptions; sources and limits in docs)", names, horizontal=True,
                         index=names.index(run["selection_scenario"]))
     cells = scenario_cells(scenario)
     break_even = scenarios.loc[scenario, "break_even_probability"]
