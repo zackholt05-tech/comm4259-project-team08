@@ -4,6 +4,8 @@
 .env.*
 !.env.example
 .remember/
+.claude/settings.local.json
+.claude/ai-log.local/
 .superpowers/
 .worktrees/
 .venv/

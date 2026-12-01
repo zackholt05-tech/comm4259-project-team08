@@ -53,6 +53,10 @@ kept only for the baseline command. The decision table, cost matrix values, find
 persona names, README memo and the notebook's verification section are the team's
 own writing; AI helps with code only.
 
+The SessionEnd hook (.claude/hooks/ai_session_log.py, docs/ai_use_logging.md) drafts
+AI_USE_LOG.md rows and ai_sessions/ exports. Never fill a row's "checked or changed"
+column or remove its hidden ai-log comment.
+
 Ask the user before public visibility, target/split changes, or paid data. Prof. Li
 approved the Yahoo Finance and FRED data in her proposal feedback (2026-11).
 Document source gaps, dates, and proposal differences. Do not add `.remember`,

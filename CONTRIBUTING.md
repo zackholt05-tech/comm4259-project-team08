@@ -25,7 +25,9 @@ Follow the course *Team Repository Guide* (Part 2):
   Never commit credentials or chat memory (exported sessions go in `ai_sessions/`
   after checking them for keys).
   Do not add an open-source license or change visibility without discussing it.
-- Log every Claude Code session in `AI_USE_LOG.md`.
+- Log every Claude Code session in `AI_USE_LOG.md`. The project hook drafts the row and the
+  `ai_sessions/` transcript when a session ends. Set your name once and review the draft before
+  committing it ([docs/ai_use_logging.md](docs/ai_use_logging.md)).
 
 ## Before a PR
 
