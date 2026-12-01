@@ -134,7 +134,7 @@ def test_normal_exit_writes_export_and_one_draft_row(project):
     assert (date, member, tool) == (expected_date, "Test Teammate", "Claude Code (Claude Opus 5.5)")
     assert asked.startswith(DRAFT) and "Fix the kernel \\| it fails" in asked
     assert produced.startswith(DRAFT) and "`src/x.py`" in produced and "1 `git commit`" in produced
-    assert "*Check:" in produced and "1 email address(es) or key(s) removed" in produced
+    assert "*Check:" in produced and "1 possible secret(s) or email address(es) removed" in produced
     assert checked == TO_COMPLETE
     assert link.startswith(f"[{export.name}](ai_sessions/{export.name})")
     status = (project / ".claude" / "ai-log.local" / "status.log").read_text(encoding="utf-8")
@@ -238,6 +238,27 @@ def test_session_without_prompts_is_skipped(project):
 
     assert end(project, transcript.path).returncode == 0
     assert (project / "AI_USE_LOG.md").read_bytes() == before and exports(project) == []
+
+
+def test_secrets_in_tool_output_are_removed(project):
+    set_name(project)
+    transcript = Transcript(project / "t.jsonl", project)
+    transcript.user("Show me the config.")
+    secrets = ["hunter2pass", "tok_abcdef123456", "s3cr3tvalue",
+               "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N",
+               "abcdefghijklmnop1234", "pa55word"]
+    transcript.tool("Bash", {"command": "cat .env"},
+                    f"DB_PASSWORD={secrets[0]}\nexport GITHUB_TOKEN='{secrets[1]}'\n"
+                    f'{{"api_key": "{secrets[2]}"}}\njwt {secrets[3]}\n'
+                    f"Authorization: Bearer {secrets[4]}\nhttps://zack:{secrets[5]}@example.org/repo")
+    transcript.claude({"type": "text", "text": f"Session {SID} used max_tokens=1000."})
+
+    assert end(project, transcript.path).returncode == 0
+    body = exports(project)[0].read_text(encoding="utf-8")
+    for secret in secrets:
+        assert secret not in body
+    assert "DB_PASSWORD=[secret removed]" in body and "Bearer [token removed]" in body
+    assert f"Session {SID} used max_tokens=1000." in body  # ordinary IDs and settings survive
 
 
 def test_windows_line_endings_are_kept(project):

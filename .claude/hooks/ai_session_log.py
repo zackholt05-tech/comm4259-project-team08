@@ -61,6 +61,11 @@ SECRETS = [
      "[private key removed]"),
     (re.compile(r"\b(?:sk-ant-|sk-|ghp_|gho_|ghs_|github_pat_|xox[abprs]-|AKIA)[A-Za-z0-9_\-]{12,}"),
      "[key removed]"),
+    (re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), "[token removed]"),
+    (re.compile(r"(?i)\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{16,}"), r"\1 [token removed]"),
+    (re.compile(r"(?<=://)[^/\s:@]+:[^/\s@]+(?=@)"), "[credentials removed]"),
+    (re.compile(r"(?i)\b([A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY)"
+                r"[A-Z0-9_]*)([\"']?\s*[:=]\s*)([\"']?)([^\s\"',;]{6,})"), r"\1\2\3[secret removed]"),
     (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[email removed]"),
 ]
 
@@ -339,7 +344,7 @@ def summarize(evts: list[dict], redactions: int, bad_lines: int) -> tuple[str, s
     if outside:
         checks.append(f"{outside} edit(s) outside the repo not listed")
     if redactions:
-        checks.append(f"{redactions} email address(es) or key(s) removed automatically")
+        checks.append(f"{redactions} possible secret(s) or email address(es) removed automatically")
     if bad_lines:
         checks.append(f"{bad_lines} unreadable transcript line(s) skipped")
     if checks:
@@ -382,8 +387,10 @@ def update_export(session_id, name, records, evts, model_names, when):
                   f"exported by `{SCRIPT}` when the session ended.\nStarted: {utc(evts[0]['ts'])}. "
                   "Each later exit of this session appends a *Resumed session* section.\n\n"
                   "**Draft: review before committing.** Tool output is truncated to 1,500 characters; "
-                  "system reminders and Claude's thinking are omitted; email addresses and common key "
-                  "formats are removed automatically. Check the rest for secrets and personal details. "
+                  "system reminders and Claude's thinking are omitted; email addresses, common key "
+                  "formats, password/token assignments, URL credentials and bearer tokens are removed "
+                  "automatically. That is a backstop, not a review: check the rest for secrets and "
+                  "personal details. "
                   "Your edits to this file are kept when the hook updates it.\n\n")
         write_atomic(path, header + render(evts))
         return path, "created"

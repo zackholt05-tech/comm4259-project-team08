@@ -53,8 +53,11 @@ column, a column you edited, or text you changed in the transcript.
    `git status` shows the new `ai_sessions/<date>_<name>_<title>_<id>.md` and a modified
    `AI_USE_LOG.md`.
 
-2. Review the transcript before you commit it. Email addresses and common key formats are removed
-   automatically. Look for secrets, personal details and anything else you would not hand in.
+2. Review the transcript before you commit it, including tool output (file contents, command
+   results). The hook removes email addresses, common key formats (`sk-`, `ghp_`, `AKIA`, private
+   keys, JWTs), `PASSWORD=`/`TOKEN=`/`API_KEY=`-style values, URL credentials and bearer tokens.
+   That is a backstop, not a review. Look for other secrets, personal details and anything else
+   you would not hand in.
    Replace or delete it in the file; your edits stay when the hook updates the file. Keep the
    first line (`<!-- ai-log session=... -->`): the hook uses it to find the file.
 
