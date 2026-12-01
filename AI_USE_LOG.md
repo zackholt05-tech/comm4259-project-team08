@@ -2,7 +2,9 @@
 
 Every AI session that touched this project gets one row, with its full session in `ai_sessions/` (course
 AI policy: transparency, provenance, verification). Add new rows at the bottom. Teammates who used any AI
-tool (Claude Code, ChatGPT, Copilot, Gemini) add their own rows and session files.
+tool (Claude Code, ChatGPT, Copilot, Gemini) add their own rows and session files. For Claude Code, a project
+hook drafts the row and session file when a session ends ([docs/ai_use_logging.md](docs/ai_use_logging.md)).
+The teammate reviews cells marked **Draft, review:** and writes the "checked or changed" column.
 
 ## 1. Log table
 
