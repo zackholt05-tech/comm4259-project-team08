@@ -63,10 +63,14 @@ SECRETS = [
      "[key removed]"),
     (re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), "[token removed]"),
     (re.compile(r"(?i)\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{16,}"), r"\1 [token removed]"),
-    (re.compile(r"(?<=://)[^/\s:@]+:[^/\s@]+(?=@)"), "[credentials removed]"),
-    (re.compile(r"(?i)\b([A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY)"
-                r"[A-Z0-9_]*)([\"']?\s*[:=]\s*)([\"']?)([^\s\"',;]{6,})"), r"\1\2\3[secret removed]"),
-    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[email removed]"),
+    # Everything in a URL's userinfo, up to the last "@" before the host.
+    (re.compile(r"(?<=://)[^\s/?#]{1,256}(?=@[^\s/?#@]+)"), "[credentials removed]"),
+    # Repetition is bounded so long crafted text cannot make scrubbing quadratic.
+    (re.compile(r"(?i)([A-Z0-9_]{0,40}(?:SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY)"
+                r"[A-Z0-9_]{0,40})([\"']?[ \t]{0,5}[:=][ \t]{0,5})([\"']?)([^\s\"',;]{6,})"),
+     r"\1\2\3[secret removed]"),
+    (re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,24}"),
+     "[email removed]"),
 ]
 
 
@@ -155,6 +159,17 @@ def scrub(text: str, counter: list[int]) -> str:
     return text
 
 
+def scrub_value(value, counter: list[int]):
+    """Scrub every string inside a tool input before JSON encoding escapes its quotes."""
+    if isinstance(value, str):
+        return scrub(value, counter)
+    if isinstance(value, list):
+        return [scrub_value(v, counter) for v in value]
+    if isinstance(value, dict):
+        return {k: scrub_value(v, counter) for k, v in value.items()}
+    return value
+
+
 def clip(text: str, limit: int = TRUNCATE) -> str:
     return text if len(text) <= limit else text[:limit] + f"\n... [{len(text) - limit:,} more characters]"
 
@@ -229,7 +244,8 @@ def events(records: list[dict], counter: list[int]) -> list[dict]:
                 elif block.get("type") == "tool_use":
                     out.append({"kind": "tool_call", "ts": ts, "name": block.get("name", "?"),
                                 "input": block.get("input") or {},
-                                "text": scrub(json.dumps(block.get("input"), ensure_ascii=False), counter)})
+                                "text": json.dumps(scrub_value(block.get("input"), counter),
+                                                   ensure_ascii=False)})
     return out
 
 

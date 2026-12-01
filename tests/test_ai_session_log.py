@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -251,14 +252,34 @@ def test_secrets_in_tool_output_are_removed(project):
                     f"DB_PASSWORD={secrets[0]}\nexport GITHUB_TOKEN='{secrets[1]}'\n"
                     f'{{"api_key": "{secrets[2]}"}}\njwt {secrets[3]}\n'
                     f"Authorization: Bearer {secrets[4]}\nhttps://zack:{secrets[5]}@example.org/repo")
+    # Quoted values inside tool inputs, a URL password containing "@", and a token-only userinfo.
+    inputs = ["quotedpass1", "w0rd@x9", "qwertyuiop12", "zzzzzz999999"]
+    transcript.tool("Bash", {"command": f'export DB_PASSWORD="{inputs[0]}" && '
+                                        f"curl https://bob:p@ss{inputs[1]}@example.com/x "
+                                        f"https://{inputs[2]}@github.com/org/repo"}, "ok")
+    transcript.tool("Write", {"file_path": str(project / "cfg.txt"),
+                              "content": f"API_KEY='{inputs[3]}'\n"}, "ok")
     transcript.claude({"type": "text", "text": f"Session {SID} used max_tokens=1000."})
 
     assert end(project, transcript.path).returncode == 0
     body = exports(project)[0].read_text(encoding="utf-8")
-    for secret in secrets:
+    for secret in secrets + inputs + ["p@ss"]:
         assert secret not in body
     assert "DB_PASSWORD=[secret removed]" in body and "Bearer [token removed]" in body
+    assert "https://[credentials removed]@example.com/x" in body
     assert f"Session {SID} used max_tokens=1000." in body  # ordinary IDs and settings survive
+
+
+def test_scrubbing_long_crafted_text_stays_fast(project):
+    set_name(project)
+    transcript = Transcript(project / "t.jsonl", project)
+    transcript.user("Run it.")
+    transcript.tool("Bash", {"command": "x"},
+                    "TOKEN" * 40_000 + " " + "a" * 200_000 + " ://" + "b" * 200_000)
+
+    started = time.monotonic()
+    assert end(project, transcript.path).returncode == 0
+    assert time.monotonic() - started < 20  # quadratic patterns took far longer than the hook timeout
 
 
 def test_windows_line_endings_are_kept(project):
