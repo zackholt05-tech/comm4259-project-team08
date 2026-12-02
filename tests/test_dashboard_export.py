@@ -37,3 +37,28 @@ def test_oil_example_keeps_symmetric_change_defined_at_negative_price():
     example = oil_example(pd.DataFrame({"DCOILWTICO": oil}))
     row = example.set_index("Date").loc["2020-04-20"]
     assert np.isnan(row["log_change_5d"]) and np.isfinite(row["symmetric_change_5d"])
+
+
+def test_verify_results_flags_missing_changed_and_unlisted_files(tmp_path):
+    import json
+
+    import pytest
+
+    from team8_volatility.dashboard_export import verify_results
+    from team8_volatility.data.cache import sha256
+
+    (tmp_path / "a.csv").write_text("x\n1\n")
+    (tmp_path / "b.json").write_text("{}\n")
+    files = {name: sha256(tmp_path / name) for name in ("a.csv", "b.json")}
+    (tmp_path / "manifest.json").write_text(json.dumps({"generated_at": "now", "files": files}))
+    assert verify_results(tmp_path)["files"] == files
+    (tmp_path / "extra.csv").write_text("y\n")
+    with pytest.raises(ValueError, match="not listed"):
+        verify_results(tmp_path)
+    (tmp_path / "extra.csv").unlink()
+    (tmp_path / "a.csv").write_text("x\n2\n")
+    with pytest.raises(ValueError, match="changed after export"):
+        verify_results(tmp_path)
+    (tmp_path / "b.json").unlink()
+    with pytest.raises(ValueError, match="missing"):
+        verify_results(tmp_path)

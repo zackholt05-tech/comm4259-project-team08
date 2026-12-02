@@ -1,0 +1,19 @@
+term,term_type,feature,regime_cluster,coefficient,odds_ratio_per_unit,input_unit,training_median_imputation,training_mean,training_sd,training_sessions
+intercept,intercept,,,-1.629827387,,constant,,,,
+SPX_Ret_1d,standardized_numeric,SPX_Ret_1d,,-0.2283096399,0.7958777862,"+1 training SD (ddof=0, after median imputation)",0.0005502583947,0.0003172892777,0.01146348433,
+SPX_Ret_5d,standardized_numeric,SPX_Ret_5d,,-0.1457478316,0.8643756439,"+1 training SD (ddof=0, after median imputation)",0.002984596035,0.001578378404,0.02369442715,
+SPX_Ret_20d,standardized_numeric,SPX_Ret_20d,,-0.3367570027,0.7140823389,"+1 training SD (ddof=0, after median imputation)",0.01116314564,0.006218509304,0.04434735036,
+Realized_Vol_20d,standardized_numeric,Realized_Vol_20d,,0.470539804,1.60085811,"+1 training SD (ddof=0, after median imputation)",0.1335818558,0.1565870384,0.09554237942,
+Dist_MA50,standardized_numeric,Dist_MA50,,-0.05032384903,0.9509214197,"+1 training SD (ddof=0, after median imputation)",1.223263889,0.7871431251,3.855457038,
+Dist_MA200,standardized_numeric,Dist_MA200,,0.02564544728,1.025977121,"+1 training SD (ddof=0, after median imputation)",4.292804224,3.100067306,8.196921967,
+VIX_Level,standardized_numeric,VIX_Level,,1.684840279,5.391589716,"+1 training SD (ddof=0, after median imputation)",18,19.88308287,8.08689847,
+VIX_Chg_5d,standardized_numeric,VIX_Chg_5d,,-0.08259224143,0.9207265048,"+1 training SD (ddof=0, after median imputation)",-0.08999919891,-0.01436040794,2.80271862,
+Treasury_10Y,standardized_numeric,Treasury_10Y,,0.1667396716,1.181446661,"+1 training SD (ddof=0, after median imputation)",4.78,4.851926998,1.693373724,
+Yield_Spread,standardized_numeric,Yield_Spread,,-0.8845588237,0.4128962932,"+1 training SD (ddof=0, after median imputation)",1.43,1.271185465,0.9216849868,
+Credit_Spread,standardized_numeric,Credit_Spread,,0.6904644965,1.994641822,"+1 training SD (ddof=0, after median imputation)",2.21,2.363788228,0.7880074397,
+Fed_Funds,standardized_numeric,Fed_Funds,,-0.1820509009,0.8335589104,"+1 training SD (ddof=0, after median imputation)",3.26,3.130578757,2.285809856,
+Oil_Ret_5d,standardized_numeric,Oil_Ret_5d,,0.1364793845,1.146231247,"+1 training SD (ddof=0, after median imputation)",0.00316461753,0.0004613337373,0.05195079459,
+USD_Ret_5d,standardized_numeric,USD_Ret_5d,,-0.03875154239,0.9619896931,"+1 training SD (ddof=0, after median imputation)",0,4.379460632e-05,0.01172729244,
+SPX_Volume_Chg,standardized_numeric,SPX_Volume_Chg,,0.1530977942,1.165438947,"+1 training SD (ddof=0, after median imputation)",-0.0005975015641,0.006682742206,0.1700292665,
+Regime_Cluster=0,regime_indicator,Regime_Cluster,0,-0.321448483,,"indicator: 1 if the session is in this KMeans regime, else 0",,,,3419
+Regime_Cluster=1,regime_indicator,Regime_Cluster,1,0.3149650839,,"indicator: 1 if the session is in this KMeans regime, else 0",,,,2663

@@ -125,6 +125,18 @@ def circular_block_means(values, block_length: int, replicates: int, seed: int) 
     return means
 
 
+def percentile_interval(values, block_length: int, replicates: int, seed: int) -> tuple[float, float, np.ndarray]:
+    """95% percentile interval (linear interpolation) of the circular block-bootstrap means of ``values``.
+
+    Returns (lower, upper, resampled means). Shared by the validation tables and the frozen test
+    scoring (``final_test``); callers check which period their series comes from.
+    """
+    means = circular_block_means(values, block_length, replicates, seed)
+    tail = (1 - CONFIDENCE) / 2 * 100
+    lower, upper = np.percentile(means, [tail, 100 - tail], method="linear")
+    return float(lower), float(upper), means
+
+
 def bootstrap_table(daily: pd.DataFrame, config: dict, scenario: str | None = None,
                     model: str = "logistic", benchmark: str = "vix_rule",
                     block_lengths=BLOCK_LENGTHS, replicates: int = REPLICATES,
@@ -138,11 +150,9 @@ def bootstrap_table(daily: pd.DataFrame, config: dict, scenario: str | None = No
     seed = int(config["project"]["seed"] if seed is None else seed)
     paired = paired_differences(daily, config, scenario, model, benchmark)
     difference = paired["difference"].to_numpy()
-    tail = (1 - CONFIDENCE) / 2 * 100
     rows = []
     for block_length in block_lengths:
-        means = circular_block_means(difference, int(block_length), int(replicates), seed)
-        lower, upper = np.percentile(means, [tail, 100 - tail], method="linear")
+        lower, upper, means = percentile_interval(difference, int(block_length), int(replicates), seed)
         rows.append({
             "validation_start": paired["Date"].iloc[0].strftime("%Y-%m-%d"),
             "validation_end": paired["Date"].iloc[-1].strftime("%Y-%m-%d"),

@@ -50,7 +50,13 @@ def classification_metrics(y_true, probabilities, threshold: float, costs: dict)
     }
 
 
-def score_frozen_once(directory: Path, frozen: dict, scorer: Callable[[], dict]) -> dict:
+def score_frozen_once(directory: Path, frozen: dict, scorer: Callable[[], dict],
+                      results_name: str = "test_metrics.json") -> dict:
+    """Create the single ledger exclusively, run ``scorer`` and write its result to ``results_name``.
+
+    Every final-test path (legacy baseline and tuned run) uses the same ledger in ``directory``,
+    so the test period can be scored only once in total.
+    """
     required = {"dataset_sha256", "config_sha256", "dependencies_sha256", "models"}
     if not required.issubset(frozen) or not frozen.get("models"):
         raise ValueError("A complete frozen manifest is required before final test scoring")
@@ -60,6 +66,6 @@ def score_frozen_once(directory: Path, frozen: dict, scorer: Callable[[], dict])
     with ledger.open("x", encoding="utf-8") as file:
         json.dump({"status": "started", "started_at": datetime.now(UTC).isoformat(), "frozen": frozen}, file, indent=2)
     result = scorer()
-    write_json(directory / "test_metrics.json", result)
+    write_json(directory / results_name, result)
     write_json(ledger, {"status": "complete", "completed_at": datetime.now(UTC).isoformat(), "frozen": frozen})
     return result

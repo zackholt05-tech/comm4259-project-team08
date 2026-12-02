@@ -21,6 +21,10 @@ def main(argv=None):
     score = sub.add_parser("score-test", help="Explicit once-only final comparison")
     score.add_argument("--frozen", required=True)
     score.add_argument("--confirm-final", action="store_true", required=True)
+    sub.add_parser("freeze-tuned", help="Freeze the tuned model run (models_run.json) for P&L test scoring")
+    tuned = sub.add_parser("score-tuned-test", help="Explicit once-only P&L test scoring of the frozen tuned run")
+    tuned.add_argument("--frozen", required=True)
+    tuned.add_argument("--confirm-final", action="store_true", required=True)
     args = parser.parse_args(argv)
     config_path = Path(args.config).resolve()
     root, config = config_path.parent, load_config(config_path)
@@ -50,6 +54,12 @@ def main(argv=None):
         result = freeze_evaluation(root, config, [Path(path).resolve() for path in args.runs])
     elif args.command == "score-test":
         result = score_test(root, config, Path(args.frozen).resolve())
+    elif args.command == "freeze-tuned":
+        from team8_volatility.final_test import freeze_tuned_run
+        result = freeze_tuned_run(root, config)
+    elif args.command == "score-tuned-test":
+        from team8_volatility.final_test import score_tuned_test
+        result = score_tuned_test(root, config, Path(args.frozen).resolve(), confirm_final=args.confirm_final)
     else:
         from team8_volatility.reporting import build_appendix, execute_notebooks
         result = execute_notebooks(root) if args.command == "notebooks" else build_appendix(root)
