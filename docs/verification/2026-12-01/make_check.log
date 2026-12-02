@@ -1,0 +1,16 @@
+python -m ruff check .
+All checks passed!
+python -m pytest
+........................................................................ [ 86%]
+...........                                                              [100%]
+=============================== warnings summary ===============================
+tests/test_pnl_model_selection.py::test_run_models_uses_training_only_and_never_scores_test
+tests/test_pnl_model_selection.py::test_run_models_uses_training_only_and_never_scores_test
+tests/test_pnl_model_selection.py::test_run_models_uses_training_only_and_never_scores_test
+tests/test_pnl_model_selection.py::test_run_models_uses_training_only_and_never_scores_test
+  /opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (50) reached and the optimization hasn't converged yet.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+83 passed, 4 warnings in 28.51s
+make check  41.60s user 12.96s system 181% cpu 30.101 total

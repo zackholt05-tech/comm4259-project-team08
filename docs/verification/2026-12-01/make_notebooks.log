@@ -1,0 +1,8 @@
+python -m team8_volatility.cli notebooks
+Executing Project_Analysis.ipynb on a fresh kernel
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+{
+  "executed_notebook": "notebooks/Project_Analysis.ipynb",
+  "test_scored": false
+}
+make notebooks  209.00s user 102.94s system 245% cpu 2:06.85 total

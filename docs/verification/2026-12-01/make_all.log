@@ -1,0 +1,446 @@
+python -m team8_volatility.cli data
+{
+  "cache_reused": true,
+  "manifest": "data/raw/20261017T004636_cd3e6628/manifest.json",
+  "manifest_sha256": "51e8a5da288d428c0b7179c1e7ab588babfd1877a9d143ffcc484ac0d17a2192",
+  "config_sha256": "abd01bea6bf4ad597a36083e976e397278d47d006fa74f1f55350126e3e01fab",
+  "rows": 9266,
+  "columns": 9,
+  "start": "1990-01-02",
+  "end": "2026-10-16",
+  "missing": {
+    "SPX_Close": 0,
+    "SPX_Volume": 0,
+    "VIX": 1,
+    "USD": 3,
+    "DGS10": 2,
+    "T10Y2Y": 2,
+    "BAA10Y": 2,
+    "DFF": 2,
+    "DCOILWTICO": 6
+  },
+  "filling_and_lags": {
+    "VIX": {
+      "missing_before_fill": 0,
+      "filled": 0,
+      "missing_after_fill": 0,
+      "lag_sessions": 1,
+      "missing_after_lag": 1,
+      "observed_start": "1990-01-02",
+      "observed_end": "2026-10-16"
+    },
+    "USD": {
+      "missing_before_fill": 2,
+      "filled": 0,
+      "missing_after_fill": 2,
+      "lag_sessions": 1,
+      "missing_after_lag": 3,
+      "observed_start": "1990-01-02",
+      "observed_end": "2026-10-16"
+    },
+    "DGS10": {
+      "missing_before_fill": 77,
+      "filled": 77,
+      "missing_after_fill": 0,
+      "lag_sessions": 2,
+      "missing_after_lag": 2,
+      "observed_start": "1990-01-02",
+      "observed_end": "2026-10-15"
+    },
+    "T10Y2Y": {
+      "missing_before_fill": 76,
+      "filled": 76,
+      "missing_after_fill": 0,
+      "lag_sessions": 2,
+      "missing_after_lag": 2,
+      "observed_start": "1990-01-02",
+      "observed_end": "2026-10-16"
+    },
+    "BAA10Y": {
+      "missing_before_fill": 80,
+      "filled": 80,
+      "missing_after_fill": 0,
+      "lag_sessions": 2,
+      "missing_after_lag": 2,
+      "observed_start": "1990-01-02",
+      "observed_end": "2026-10-15"
+    },
+    "DFF": {
+      "missing_before_fill": 1,
+      "filled": 1,
+      "missing_after_fill": 0,
+      "lag_sessions": 2,
+      "missing_after_lag": 2,
+      "observed_start": "1990-01-02",
+      "observed_end": "2026-10-15"
+    },
+    "DCOILWTICO": {
+      "missing_before_fill": 723,
+      "filled": 719,
+      "missing_after_fill": 4,
+      "lag_sessions": 2,
+      "missing_after_lag": 6,
+      "observed_start": "1990-01-02",
+      "observed_end": "2026-10-14"
+    }
+  },
+  "sources": {
+    "SPX": {
+      "rows": 9266,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "missing": {
+        "Close": 0,
+        "Volume": 0
+      }
+    },
+    "VIX": {
+      "rows": 9268,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "missing": {
+        "Close": 0
+      }
+    },
+    "USD": {
+      "rows": 9374,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "missing": {
+        "Close": 0
+      }
+    },
+    "DGS10": {
+      "rows": 9598,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-15",
+      "missing": {
+        "Value": 395
+      }
+    },
+    "T10Y2Y": {
+      "rows": 9599,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-16",
+      "missing": {
+        "Value": 395
+      }
+    },
+    "BAA10Y": {
+      "rows": 9598,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-15",
+      "missing": {
+        "Value": 401
+      }
+    },
+    "DFF": {
+      "rows": 13436,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-15",
+      "missing": {
+        "Value": 0
+      }
+    },
+    "DCOILWTICO": {
+      "rows": 9597,
+      "first_date": "1990-01-02",
+      "last_date": "2026-10-14",
+      "missing": {
+        "Value": 1036
+      }
+    }
+  },
+  "aligned_sha256": "e2f873308ea5fff0ea98036401503dfec50373b0a6795e6fed20ebb82ee76777",
+  "assumptions": [
+    "FRED two-session delays are conservative assumptions, not historical release evidence.",
+    "Current-vintage source histories may include revisions.",
+    "VIX and USD daily bars are delayed one SPX session for the 4 p.m. cutoff."
+  ],
+  "proposal_row_count_reference": 9200,
+  "difference_from_approximate_proposal_rows": 66
+}
+python -m team8_volatility.cli features
+{
+  "rows": 9007,
+  "columns_including_date": 18,
+  "date_start": "1990-10-15",
+  "date_end": "2026-09-18",
+  "training_volatility_cutoff": 0.18356061946029054,
+  "cutoff_fit_start": "1990-10-15",
+  "cutoff_fit_end": "2014-12-02",
+  "selected_kmeans_k": 2,
+  "selected_gmm_k": 6,
+  "excluded": {
+    "warmup": 199,
+    "purge": 40,
+    "incomplete_label": 20
+  },
+  "splits": {
+    "train": {
+      "rows": 6082,
+      "start": "1990-10-15",
+      "end": "2014-12-02",
+      "positives": 1521,
+      "positive_rate": 0.2500822097994081
+    },
+    "validation": {
+      "rows": 1238,
+      "start": "2015-01-02",
+      "end": "2019-12-02",
+      "positives": 225,
+      "positive_rate": 0.18174474959612277
+    },
+    "test": {
+      "rows": 1687,
+      "start": "2020-01-02",
+      "end": "2026-09-18",
+      "positives": 472,
+      "positive_rate": 0.2797866034380557
+    }
+  },
+  "predictor_missing": {
+    "SPX_Ret_1d": 0,
+    "SPX_Ret_5d": 0,
+    "SPX_Ret_20d": 0,
+    "Realized_Vol_20d": 0,
+    "Dist_MA50": 0,
+    "Dist_MA200": 0,
+    "VIX_Level": 0,
+    "VIX_Chg_5d": 0,
+    "Treasury_10Y": 0,
+    "Yield_Spread": 0,
+    "Credit_Spread": 0,
+    "Fed_Funds": 0,
+    "Oil_Ret_5d": 8,
+    "USD_Ret_5d": 4,
+    "SPX_Volume_Chg": 0
+  }
+}
+python -m team8_volatility.cli baseline
+Generating purged, fold-local logistic training predictions...
+{
+  "evaluation_split": "validation",
+  "test_scored": false,
+  "cost_status": "hypothetical_assumptions",
+  "cost_units": "normalized_cost_per_daily_decision",
+  "logistic": {
+    "rows": 1238,
+    "positive_rate": 0.18174474959612277,
+    "threshold": 0.003779110438721703,
+    "recall": 1.0,
+    "precision": 0.18174474959612277,
+    "f1": 0.30758714969241285,
+    "roc_auc": 0.7325918613579028,
+    "pr_auc": 0.47859581064205886,
+    "average_precision": 0.48015032984426226,
+    "confusion_matrix": [
+      [
+        0,
+        1013
+      ],
+      [
+        0,
+        225
+      ]
+    ],
+    "mean_cost": 1.0,
+    "defensive_rate": 1.0,
+    "undefined_metrics": []
+  },
+  "vix_rule": {
+    "rows": 1238,
+    "positive_rate": 0.18174474959612277,
+    "threshold": 0.5,
+    "recall": 0.6888888888888889,
+    "precision": 0.34675615212527966,
+    "f1": 0.46130952380952384,
+    "roc_auc": 0.7003180870900515,
+    "pr_auc": 0.5460939259998144,
+    "average_precision": 0.2954192713384309,
+    "confusion_matrix": [
+      [
+        721,
+        292
+      ],
+      [
+        70,
+        155
+      ]
+    ],
+    "mean_cost": 0.9264943457189014,
+    "defensive_rate": 0.36106623586429726,
+    "undefined_metrics": []
+  },
+  "always_normal": {
+    "rows": 1238,
+    "positive_rate": 0.18174474959612277,
+    "threshold": 0.5,
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.5,
+    "pr_auc": 0.5908723747980614,
+    "average_precision": 0.18174474959612277,
+    "confusion_matrix": [
+      [
+        1013,
+        0
+      ],
+      [
+        225,
+        0
+      ]
+    ],
+    "mean_cost": 1.8174474959612277,
+    "defensive_rate": 0.0,
+    "undefined_metrics": [
+      "precision: no predicted positives; zero_division=0 used"
+    ]
+  },
+  "always_defensive": {
+    "rows": 1238,
+    "positive_rate": 0.18174474959612277,
+    "threshold": 0.5,
+    "recall": 1.0,
+    "precision": 0.18174474959612277,
+    "f1": 0.30758714969241285,
+    "roc_auc": 0.5,
+    "pr_auc": 0.5908723747980614,
+    "average_precision": 0.18174474959612277,
+    "confusion_matrix": [
+      [
+        0,
+        1013
+      ],
+      [
+        0,
+        225
+      ]
+    ],
+    "mean_cost": 1.0,
+    "defensive_rate": 1.0,
+    "undefined_metrics": []
+  },
+  "vix_threshold": 15.479999542236328,
+  "oof_mean_cost": 1.0,
+  "vix_oof_mean_cost": 0.8126888217522659,
+  "oof_rows": 4965,
+  "threshold_source": "purged training OOF; fold-local target cutoffs"
+}
+python -m team8_volatility.cli models
+Tuning logistic on purged training CV...
+Tuning decision_tree on purged training CV...
+Tuning random_forest on purged training CV...
+Tuning mlp on purged training CV...
+/opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (500) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (500) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (500) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (500) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (500) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (500) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/opt/anaconda3/envs/comm4259-team8-verify/lib/python3.12/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (500) reached and the optimization hasn't converged yet.
+  warnings.warn(
+{
+  "best_model": "logistic",
+  "mlp_gate": {
+    "mlp": {
+      "rule_passed": false,
+      "adopted": false,
+      "team_override": "not_met",
+      "validation_expected_daily_profit": 18129.25764135704,
+      "best_candidate_profit": 23517.990496768994
+    }
+  },
+  "validation_medium": [
+    {
+      "model": "logistic",
+      "threshold": 0.4410933024538279,
+      "defensive_rate": 0.12439418416801293,
+      "roc_auc": 0.7358517056049139,
+      "average_precision": 0.47747792542443634,
+      "expected_daily_profit": 23517.990496768994
+    },
+    {
+      "model": "decision_tree",
+      "threshold": 0.314410480349345,
+      "defensive_rate": 0.18739903069466882,
+      "roc_auc": 0.6674388504990676,
+      "average_precision": 0.3332409948258723,
+      "expected_daily_profit": 18085.12121970922
+    },
+    {
+      "model": "random_forest",
+      "threshold": 0.382908023663925,
+      "defensive_rate": 0.12277867528271405,
+      "roc_auc": 0.75298892179445,
+      "average_precision": 0.47060664873576175,
+      "expected_daily_profit": 22398.16541599355
+    },
+    {
+      "model": "mlp",
+      "threshold": 0.3716534672172767,
+      "defensive_rate": 0.16558966074313408,
+      "roc_auc": 0.7376286059010639,
+      "average_precision": 0.4018467623290451,
+      "expected_daily_profit": 18129.25764135704
+    },
+    {
+      "model": "vix_rule",
+      "threshold": 20.049999237060547,
+      "defensive_rate": 0.1260096930533118,
+      "roc_auc": 0.7449621586048043,
+      "average_precision": 0.452653097765914,
+      "expected_daily_profit": 22601.159232633294
+    },
+    {
+      "model": "always_normal",
+      "threshold": 0.5,
+      "defensive_rate": 0.0,
+      "roc_auc": null,
+      "average_precision": null,
+      "expected_daily_profit": 22604.73061389339
+    },
+    {
+      "model": "always_defensive",
+      "threshold": 0.5,
+      "defensive_rate": 1.0,
+      "roc_auc": null,
+      "average_precision": null,
+      "expected_daily_profit": -73767.32076332791
+    }
+  ]
+}
+python -m team8_volatility.cli export-dashboard
+{
+  "generated_at": "2026-12-02T01:38:36+00:00",
+  "config_sha256": "abd01bea6bf4ad597a36083e976e397278d47d006fa74f1f55350126e3e01fab",
+  "models_run_sha256": "1d53a00082e05e2fb9ef96a64a6170a2658b9ae029fbe8642ba18dd25bc393d8",
+  "files": {
+    "daily_pnl.csv": "e4cf3fb0408bb9190f81c73c0fa84a8549d06554a4bdf1ca48e0a9c0faec8b89",
+    "data_overview.json": "f25592ff62c6ba48c621dec890c4495466245b38e35d9e1d86de5af45d273925",
+    "decision_table.csv": "cdb12ae2ee26e8463f964ef11b75b732ffe5297cec1bece9eca50812ebd16131",
+    "gmm_profiles_train.csv": "31cfd212a5d52fd82e3458944b413f794e1eccb88d4d67147d38c6ecd6df8740",
+    "gmm_selection.csv": "6e917a8074f375ee3d18c097b1a3b277ada300fb2875b5a0d34566ffaae4e88a",
+    "kmeans_selection.csv": "7bd1dd689bdb4e615610d07f12f5a7d035097fd7cd41923be4c01e5684fcf8c6",
+    "latest_signal.csv": "a235055c3001d409ab3babd7b13f4250e910dc49d0e708b71c288cd1f58e223e",
+    "missing_values.csv": "175cb228849d1abfebf65e1f83b2d6ca51d1780c1068311b53d001d00a6b2c40",
+    "model_comparison.csv": "46c800dcc1d68ab4bf7e42e30a5c181a5a3b60c41fa90657fe4cecc8076f431b",
+    "model_run.json": "df42c050c2e01f6e7d593febdf34e37046c669af59076cfc3452d4599c7779a5",
+    "model_tuning.csv": "de5996719372cfe86a94893dcefaf57982a981077b26bf73c59859959248cfbc",
+    "oil_example.csv": "de487f9dc84430d077d8ade76f85d1259b5928eee6c287a6e78735e44bc8b2e7",
+    "permutation_importance.csv": "afad68414541441c47cc9dbce59ae19c78dda685663dda18dab0cf7212ca5f9e",
+    "pnl_scenarios.csv": "bb9229d2ce1a5acb6c526f3906b9ece0f9a7e0a048c0694abb0cf0d6de43b1f4",
+    "pnl_sensitivity.csv": "fd16829e8d2cf18462aa219cf29bf08b4593bdc5c3098e39be75de5c9dc69531",
+    "preparation_steps.csv": "8098485d583c8e236c201d093c024f907796c98f8bb3653c1a181107d19e2e81",
+    "regime_personas.csv": "67e853b0796dc01456e1786aea1123e6297ab14880ec1f565dd99213b40a93a7",
+    "validation_predictions.csv": "153b7168898fa801af79d2df484abf06ce5776d32c7f2e1fffc3d0f3db3986ff"
+  }
+}
+make all  228.32s user 112.88s system 227% cpu 2:30.01 total
