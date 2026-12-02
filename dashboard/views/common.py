@@ -2,9 +2,12 @@
 
 The app only reads files written by ``make export-dashboard`` (dashboard/results/) and
 the committed prepared data. No number is typed into the app by hand.
+Set the environment variable ``DASHBOARD_RESULTS_DIR`` to read a different results folder
+(used only for testing the app against a copy of the results).
 """
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +15,7 @@ import pandas as pd
 import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parents[1]
-RESULTS = APP_DIR / "results"
+RESULTS = Path(os.environ.get("DASHBOARD_RESULTS_DIR") or APP_DIR / "results")
 PREPARED = APP_DIR.parent / "data" / "prepared" / "modeling.csv"
 MODEL_LABELS = {"logistic": "Logistic regression", "decision_tree": "Decision tree",
                 "random_forest": "Random forest", "mlp": "MLP (gated)", "vix_rule": "VIX rule (today's practice)",
@@ -39,6 +42,30 @@ def load_prepared_preview(rows: int = 10) -> pd.DataFrame | None:
 
 def results_available() -> bool:
     return (RESULTS / "manifest.json").is_file()
+
+
+def optional_csv(name: str) -> pd.DataFrame | None:
+    """Load a result CSV, or show a warning and return None when the file is missing."""
+    if not (RESULTS / name).is_file():
+        st.warning(f"`{name}` is missing from dashboard/results/. From the repository root run "
+                   "`make export-dashboard` to create it.")
+        return None
+    return load_csv(name).copy()
+
+
+def as_bool(values: pd.Series) -> pd.Series:
+    """Read a 0/1 or True/False column written by the exporter as booleans."""
+    return values.astype(str).str.strip().str.lower().isin(["true", "1", "1.0"])
+
+
+def scenario_order() -> list[str]:
+    """Scenario names in the order of pnl_scenarios.csv (low, medium, high), not alphabetical."""
+    return list(load_csv("pnl_scenarios.csv")["scenario"])
+
+
+def escape_md(text) -> str:
+    """Escape characters that st.markdown would treat as LaTeX or formatting in team-written text."""
+    return str(text).replace("\\", "\\\\").replace("$", "\\$").replace("*", "\\*").replace("_", "\\_")
 
 
 def scenario_cells(scenario: str) -> dict:

@@ -53,39 +53,51 @@ costs:
 evaluation:
   permutation_repeats: 5
 pnl:
-  # TEAM PLACEHOLDERS, not calibrated or observed. The team sets the final values.
-  # Daily profit: normal = V*s - I*calm/turb; defensive = r*V*m*s - f*I*calm/turb.
-  # 2026-11-23 (Antranig): defensive_spread_multiplier = training Baa credit spread on event days
-  # (p50/p75/p90) / calm-day median: 1.398/1.602/2.301 -> 1.4/1.6/2.3 (pnl.credit_spread_multipliers).
-  # Other inputs unchanged. High: FP > TN, so defensive quoting wins every day (p* = 0) by design.
-  status: team_placeholder_assumptions
+  # Team assumptions from published studies and training data, not observed desk P&L. Full sources,
+  # quotes and limits: docs/assumptions_and_deviations.md, "Sourced P&L inputs (2026-11-23)".
+  # Daily profit: normal = V*s - I*calm/turb; defensive = r_calm/r_turb*V*m*s - f*I*calm/turb.
+  # V: 1% of SPY's $50.3B/day (SSGA, H1 2026). s: effective half-spread, largest NYSE stocks, 2003
+  # (Hendershott, Jones & Menkveld 2011, Table I). I: 5% of V (Kirilenko et al. 2017 market-maker
+  # limit; Brogaard, Hendershott & Riordan 2014: 5-7%). V, s and I only scale dollars.
+  # calm move: I*calm = adverse-selection share 2.42/3.63 of V*s (same Table I) -> 0.484%.
+  # turbulent move = calm x training Forward_Vol event p50/p75/p90 / calm median, 2.12/2.73/3.60
+  # (pnl.adverse_move_ratios). m (Antranig): training Baa credit spread on event days (p50/p75/p90)
+  # / calm-day median, 1.398/1.602/2.301 -> 1.4/1.6/2.3 (pnl.credit_spread_multipliers).
+  # r_turb 0.75: electronic market makers' share of liquidity-provision volume, Oct-Nov 2008 vs
+  # pre-Lehman (Raman, Robe & Yadav 2012, Table 9). r_calm 0: team assumption, no published value;
+  # a lone quote wider than the best price gets no fills under price priority.
+  # f 0.71: indirect, from the Flash Crash inventory half-life 175s -> 90s (Kirilenko et al. 2017).
+  status: team_assumptions_sourced
   units: usd_per_trading_day
   selection_scenario: medium
   scenarios:
     low:
-      daily_volume_usd: 50000000
-      half_spread_bps: 0.5
+      daily_volume_usd: 503000000
+      half_spread_bps: 3.63
       defensive_spread_multiplier: 1.4
-      defensive_flow_retained: 0.4
-      inventory_usd: 2000000
-      defensive_inventory_fraction: 0.5
-      calm_adverse_move_pct: 0.05
-      turbulent_adverse_move_pct: 0.25
+      defensive_flow_retained_calm: 0.0
+      defensive_flow_retained_turbulent: 0.75
+      inventory_usd: 25150000
+      defensive_inventory_fraction: 0.71
+      calm_adverse_move_pct: 0.484
+      turbulent_adverse_move_pct: 1.026
     medium:
-      daily_volume_usd: 50000000
-      half_spread_bps: 0.5
+      daily_volume_usd: 503000000
+      half_spread_bps: 3.63
       defensive_spread_multiplier: 1.6
-      defensive_flow_retained: 0.4
-      inventory_usd: 2000000
-      defensive_inventory_fraction: 0.5
-      calm_adverse_move_pct: 0.05
-      turbulent_adverse_move_pct: 0.5
+      defensive_flow_retained_calm: 0.0
+      defensive_flow_retained_turbulent: 0.75
+      inventory_usd: 25150000
+      defensive_inventory_fraction: 0.71
+      calm_adverse_move_pct: 0.484
+      turbulent_adverse_move_pct: 1.321
     high:
-      daily_volume_usd: 50000000
-      half_spread_bps: 0.5
+      daily_volume_usd: 503000000
+      half_spread_bps: 3.63
       defensive_spread_multiplier: 2.3
-      defensive_flow_retained: 0.4
-      inventory_usd: 2000000
-      defensive_inventory_fraction: 0.5
-      calm_adverse_move_pct: 0.05
-      turbulent_adverse_move_pct: 1.0
+      defensive_flow_retained_calm: 0.0
+      defensive_flow_retained_turbulent: 0.75
+      inventory_usd: 25150000
+      defensive_inventory_fraction: 0.71
+      calm_adverse_move_pct: 0.484
+      turbulent_adverse_move_pct: 1.742

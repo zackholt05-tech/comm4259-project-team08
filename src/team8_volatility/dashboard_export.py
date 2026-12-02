@@ -14,9 +14,11 @@ import pandas as pd
 
 from team8_volatility.commands import load_modeling
 from team8_volatility.config import config_hash, write_json
+from team8_volatility.dashboard_extras import daily_pnl, latest_signal, regime_personas
 from team8_volatility.data.cache import sha256
 from team8_volatility.features import FEATURES
 from team8_volatility.pnl import scenario_table
+from team8_volatility.pnl_sensitivity import sensitivity_table
 
 RAW_TO_ALIGNED = {"SPX": "SPX_Close", "VIX": "VIX", "USD": "USD", "DGS10": "DGS10", "T10Y2Y": "T10Y2Y",
                   "BAA10Y": "BAA10Y", "DFF": "DFF", "DCOILWTICO": "DCOILWTICO"}
@@ -163,6 +165,14 @@ def export_dashboard(root: Path, config: dict) -> dict:
         "gmm_profiles_train.csv": pd.read_csv(tables / "gmm_profiles_train.csv"),
         "kmeans_selection.csv": pd.read_csv(tables / "kmeans_selection.csv"),
         "gmm_selection.csv": pd.read_csv(tables / "gmm_selection.csv"),
+    }
+    # Dashboard extras: team personas, latest unlabeled sessions, daily validation P&L, robustness grid.
+    predictions = pd.read_csv(tables / "validation_predictions.csv")
+    frames |= {
+        "regime_personas.csv": regime_personas(root / "docs/regime_personas.csv", frames["gmm_profiles_train.csv"]),
+        "latest_signal.csv": latest_signal(root, config, run),
+        "daily_pnl.csv": daily_pnl(predictions, run, config),
+        "pnl_sensitivity.csv": sensitivity_table(root, config, predictions),
     }
     for name, frame in frames.items():
         frame.to_csv(out / name, index=False, float_format="%.10g")  # drop thread-order float noise

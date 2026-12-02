@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from views import value_extras
 from views.common import (
     CLASSIFIERS,
     MODEL_LABELS,
@@ -69,7 +70,7 @@ def render() -> None:
             "and has not been scored. Thresholds are chosen on purged training predictions (1990-2014), "
             "never on validation.")
     names = list(scenarios.index)
-    scenario = st.radio("P&L scenario (team placeholder assumptions)", names, horizontal=True,
+    scenario = st.radio("P&L scenario (team assumptions; sources and limits in docs)", names, horizontal=True,
                         index=names.index(run["selection_scenario"]))
     cells = scenario_cells(scenario)
     break_even = scenarios.loc[scenario, "break_even_probability"]
@@ -110,7 +111,9 @@ def render() -> None:
                                   columns=["Normal quoting", "Defensive quoting"])
         st.dataframe(cell_table)
         st.caption("Spread revenue = volume x spread; loss = inventory x adverse move. "
-                   "Inputs are TEAM PLACEHOLDERS in config.yaml (pnl.scenarios), not observed P&L.")
+                   "Inputs are team assumptions in config.yaml (pnl.scenarios), mostly from published studies "
+                   "and training data (sources and limits in docs/assumptions_and_deviations.md); "
+                   "not observed P&L.")
 
     st.markdown("#### Threshold explorer")
     model = st.selectbox("Model", CLASSIFIERS, index=CLASSIFIERS.index(best), format_func=MODEL_LABELS.get)
@@ -134,6 +137,8 @@ def render() -> None:
         st.altair_chart(profit_curve(y, scores, cells, chosen, oof_threshold, break_even), width="stretch")
     st.caption("The slider explores validation outcomes only. The deployed threshold is the one chosen on "
                "training out-of-fold predictions; picking a threshold here would tune on validation.")
+
+    value_extras.render(scenario, run, best)
 
     with st.expander("P&L assumptions for every scenario"):
         inputs = scenarios.drop(columns=[c for c in scenarios.columns if c.startswith("profit_")])
