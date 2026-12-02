@@ -1,5 +1,7 @@
 .DS_Store
 ~$*
+# Course material (Prof. Li's slides, feedback, rubric): not ours to redistribute
+instructions/
 .env
 .env.*
 !.env.example
