@@ -1,8 +1,10 @@
-"""Write the small, committed result snapshot that the Streamlit dashboard reads.
+"""Write the small, committed result snapshot that the dashboards read.
 
 Every number the dashboard shows comes from these files, and every file is produced
 here from pipeline outputs. Nothing is typed by hand. The test split is described
 only by its size and high-volatility share (Prof. Li's request); no model is scored on it.
+``manifest.json`` lists each file's sha256 and labels the data snapshot and splits, and
+:func:`verify_results` checks a results folder against it (contract: docs/dashboard_data_contract.md).
 """
 
 import json
@@ -18,6 +20,7 @@ from team8_volatility.config import config_hash, write_json
 from team8_volatility.dashboard_extras import daily_pnl, latest_signal, regime_personas
 from team8_volatility.data.cache import sha256
 from team8_volatility.features import FEATURES
+from team8_volatility.logistic_coefficients import logistic_coefficients
 from team8_volatility.pnl import scenario_table
 from team8_volatility.pnl_sensitivity import sensitivity_table
 from team8_volatility.pnl_uncertainty import bootstrap_comparisons, bootstrap_distribution
@@ -170,11 +173,16 @@ def export_dashboard(root: Path, config: dict) -> dict:
     }
     # Dashboard extras: team personas, latest unlabeled sessions, daily validation P&L, robustness grid.
     predictions = pd.read_csv(tables / "validation_predictions.csv")
+    train = audit.index[audit["Split"] == "train"]
+    valid = audit.index[audit["Split"] == "validation"]
     frames |= {
         "regime_personas.csv": regime_personas(root / "docs/regime_personas.csv", frames["gmm_profiles_train.csv"]),
         "latest_signal.csv": latest_signal(root, config, run),
         "daily_pnl.csv": daily_pnl(predictions, run, config),
         "pnl_sensitivity.csv": sensitivity_table(root, config, predictions),
+        # Predictors only (no labels); validation rows are used only to check the rebuilt scores.
+        "logistic_coefficients.csv": logistic_coefficients(
+            root, run, modeling.loc[train, list(FEATURES)], modeling.loc[valid, list(FEATURES)]),
     }
     for name, frame in frames.items():
         frame.to_csv(out / name, index=False, float_format="%.10g")  # drop thread-order float noise
@@ -194,7 +202,33 @@ def export_dashboard(root: Path, config: dict) -> dict:
     manifest = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "config_sha256": config_hash(config), "models_run_sha256": sha256(root / "reports/metrics/models_run.json"),
+        "snapshot": {"raw_manifest": data_summary["manifest"], "raw_manifest_sha256": data_summary["manifest_sha256"],
+                     "data_start": data_summary["start"], "data_end": data_summary["end"],
+                     "labeled_start": features_summary["date_start"], "labeled_end": features_summary["date_end"]},
+        "splits": {name: {key: split[key] for key in ("start", "end", "rows")}
+                   for name, split in features_summary["splits"].items()},
+        "evaluation_split": run["evaluation_split"], "test_scored": run["test_scored"],
         "files": {path.name: sha256(path) for path in sorted(out.iterdir()) if path.name != "manifest.json"},
     }
     write_json(out / "manifest.json", manifest)
+    return manifest
+
+
+def verify_results(out: Path) -> dict:
+    """Check a results folder against its manifest: no listed file missing or changed, none unlisted.
+
+    Returns the manifest. A consumer (Streamlit or a later web dashboard) can apply the same rule.
+    """
+    manifest = _load_json(Path(out) / "manifest.json")
+    listed = manifest.get("files") or {}
+    present = {path.name for path in Path(out).iterdir() if path.is_file() and path.name != "manifest.json"}
+    missing = sorted(set(listed) - present)
+    if missing:
+        raise ValueError(f"Results listed in manifest.json are missing: {', '.join(missing)}")
+    unlisted = sorted(present - set(listed))
+    if unlisted:
+        raise ValueError(f"Results not listed in manifest.json: {', '.join(unlisted)}; rerun make export-dashboard")
+    changed = sorted(name for name, checksum in listed.items() if sha256(Path(out) / name) != checksum)
+    if changed:
+        raise ValueError(f"Results changed after export: {', '.join(changed)}; rerun make export-dashboard")
     return manifest

@@ -52,52 +52,111 @@ sample of at most 2,000 rows. Highest silhouette wins, ties smaller k. Report
 inertia/elbow alongside silhouette rather than inventing an automatic elbow.
 Diagonal-covariance GMM searches k=2..6, n_init=3, max_iter=500, reg_covar=1e-6;
 minimum training BIC wins, ties smaller k. Training profile tables report counts,
-event rates and original-unit feature medians. Persona interpretation is deferred.
+event rates and original-unit feature medians. The GMM regimes are descriptive:
+the team named them (`docs/regime_personas.csv`, shown on the dashboard's regimes
+tab), and they are not model inputs. BIC was still falling at k=6, the top of the
+grid, so six is the largest size tried rather than a proven optimum.
 
-The logistic baseline uses L2 regularization, C=1, lbfgs, max_iter=2000, no class
-weighting. Append a one-hot encoding of KMeans membership to standardized inputs.
-Tree, random forest and MLP factories/grids are available for later purged tuning.
-MLP internal random early stopping is disabled; temporal validation is external.
-LSTM needs a separately reviewed sequence design and has no installed framework.
+Every classifier is one pipeline fitted on the relevant training rows only:
+training-median imputation, standardization, a KMeans regime label selected inside
+that fit (above), a one-hot encoding of the label, then the classifier. The KMeans
+regime is therefore refit in every CV fold and in the final fit; its cluster numbers
+do not correspond to the GMM persona regimes.
+
+Four classifiers are compared: logistic regression (L2, lbfgs, max_iter=2000, no
+class weighting), a decision tree, a random forest (300 trees) and an MLP. Each grid
+point in `config.yaml → models.tuning` gets out-of-fold predictions from the purged
+expanding CV above, and the point with the highest fold-mean average precision is
+kept (ties keep the earlier grid point). Tuning never sees validation rows. MLP
+internal random early stopping is disabled; temporal validation is external. LSTM
+needs a separately reviewed sequence design and is not implemented.
+
+The tuned logistic pipeline's intercept and coefficients are exported in model input
+order. Numeric coefficients are changes in log-odds per one training standard
+deviation (population SD of the median-imputed training values); because every
+KMeans regime has an indicator and the model has an intercept, regime coefficients
+are identified only as differences. The export rebuilds the pipeline's decision
+scores from the table and stops on any mismatch. Coefficients are L2-shrunk and
+carry no standard errors; they describe the fitted model, not causes.
 
 ## Decisions and metrics
 
-Use purged training OOF predictions and their fold-local labels to choose a
-probability threshold. Search observed scores plus all-normal/all-defensive
-endpoints; minimize empirical daily outcome cost and prefer the higher threshold
-on ties. Fit the VIX-level threshold on the same OOF temporal coverage. Fit final
-logistic on the full outer training period, using its full-training target cutoff.
-This method's OOF labels vary with each fold's historical cutoff; that is recorded
-in the fold audit rather than silently using a future full-training cutoff.
+Each prediction outcome has a modeled daily P&L in USD (`config.yaml → pnl.scenarios`,
+low/medium/high): spread revenue (volume × half-spread) minus inventory × adverse
+move, where defensive quoting keeps a state-dependent share of the flow at a wider
+spread and carries a fraction of the inventory. The inputs are team assumptions from
+published studies and training data, not observed desk P&L; sources and limits are
+in `assumptions_and_deviations.md`. `pnl.break_even_probability` gives the economic
+break-even event probability of each scenario.
 
-Default TP=1, FP=1, FN=10, TN=0 costs are hypothetical normalized daily decision
-costs. Summing them does not establish actual spread revenue, loss avoidance or
-client P&L. Labels overlap across days and should not be counted as independent
-20-day crises. Later work must test cost sensitivity and a stated hypothetical
-profit model.
+For every scenario, each model's probability threshold and the VIX-level threshold
+maximize expected daily P&L on the purged training OOF predictions and their
+fold-local labels. Search observed scores plus all-normal/all-defensive endpoints and
+prefer the higher threshold on ties. Each OOF fold's labels use that fold's own
+training cutoff; that is recorded in the fold audit rather than silently using a
+future full-training cutoff. The final models are refit on the full outer training
+period with its full-training cutoff.
 
-Report validation recall, precision, F1, ROC AUC, trapezoidal precision-recall AUC,
-average precision, confusion matrices [TN FP; FN TP], cost and defensive fraction.
-Undefined single-class AUCs are null; zero-division conventions are listed. AP is
-reported separately because trapezoidal interpolation can give constant-score
-benchmarks a misleading PR area. Permutation importance scores validation AP
-through the complete pipeline; correlations limit causal interpretation.
+On validation (2015-2019), the selected model is the candidate (logistic regression,
+decision tree, random forest) with the highest expected daily P&L in the medium
+scenario, ties broken by average precision. The MLP is adopted only if it beats that
+candidate; the team judged its gate not met after the first run
+(`models.mlp_gate_override`), and the mechanical result is still reported. Always
+normal, always defensive and the training-calibrated VIX rule are benchmarks. Labels
+overlap across days and should not be counted as independent 20-day crises.
 
-Later select models on validation cost, ties by AP. Do not change costs/targets or
-model selection after viewing test performance. Final scoring requires frozen
-dataset/audit/configuration/dependency/model hashes and a once-only ledger;
-routine notebooks do not score it. Report even an unsuccessful comparison.
+Report validation recall, precision, ROC AUC, average precision, confusion counts
+[TN FP; FN TP], defensive rate and expected daily P&L per scenario. Undefined
+single-class AUCs are null; zero-division conventions are listed. Permutation
+importance scores validation AP through the complete selected pipeline; correlations
+limit causal interpretation. A robustness grid re-chooses thresholds on training
+data for alternative values of the two weakest P&L inputs (calm-day flow kept,
+inventory kept); it is a check, not a way to choose inputs.
+
+The legacy `baseline` command keeps the original untuned logistic model with
+hypothetical normalized costs TP=1, FP=1, FN=10, TN=0. Those costs do not establish
+spread revenue, loss avoidance or client P&L, and they are not used for model
+selection; the baseline remains for the diagnostics below and the legacy freeze.
+
+## Uncertainty of the validation comparisons
+
+Neighbouring daily outcomes share most of their 20-session label window, so the 95%
+intervals use a paired circular block bootstrap rather than IID resampling. The daily
+P&L difference between the selected model and a benchmark (VIX rule, always normal,
+random forest; every scenario), or both rankers' scores for a ROC AUC difference
+(random forest, VIX level), is resampled in runs of consecutive validation sessions
+read as a loop; both sides are always scored on the same resampled dates. Blocks of
+20 sessions (the label horizon) are primary and 40 and 60 are sensitivity checks;
+10,000 resamples per block length with the project seed; the interval is the 2.5th
+to 97.5th percentile of the resampled means (linear interpolation). Models,
+thresholds and P&L inputs stay fixed, so the intervals cover sampling of validation
+sessions only. They do not cover model selection on validation (the selected model's
+gaps lean optimistic), refitting, re-thresholding, P&L-input uncertainty or
+FRED-vintage effects. Rows outside the validation window are rejected.
+
+## Final test evaluation
+
+Do not change costs, targets, splits, models or thresholds after viewing test
+performance, and report even an unsuccessful comparison. Final scoring requires
+frozen snapshot/dataset/audit/configuration/dependency/source/runtime/model hashes and
+a once-only ledger shared by every scoring path; routine commands do not score the
+test. The tuned evaluation freezes the selected model and the VIX rule at their
+training-OOF thresholds for every P&L scenario and reports missed warnings, false
+alarms, modeled daily P&L and the same block-bootstrap interval for the
+model-minus-VIX gap on the test dates (`final_test.py`; procedure in `reproduce.md`).
+The legacy path scores only the baseline under the normalized costs.
 
 Executable source hashes and actual Python/numerical package versions are bound
 to feature/model runs and the frozen evaluation. Report stages verify those plus
 the checksums of metrics, predictions, importance, feature summaries and regime
 diagnostics before executing notebooks or packaging. A current source/runtime
-change requires fresh feature and baseline runs. The appendix includes its exact
+change requires fresh feature and model runs. The appendix includes its exact
 raw-snapshot pointer and the Makefile/tests needed for offline reproduction.
 
 ## Saved-baseline diagnostics
 
-The diagnosis command verifies saved dates, fold-local cutoffs/labels, window
+This section applies to the legacy baseline (normalized FN=10 costs) only. The
+diagnosis command verifies saved dates, fold-local cutoffs/labels, window
 containment, selected thresholds, decisions and validation metrics before analysis.
 It never fits an estimator. Ten equal-width probability bins are fixed in advance:
 [left, right), with 1 included in the last bin; empty bins have missing rates.

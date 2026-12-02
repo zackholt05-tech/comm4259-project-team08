@@ -48,6 +48,8 @@ The app contains no generative AI model and makes no decisions by itself. The th
 
 If one of the newer result files is missing, the affected section shows a warning to run `make export-dashboard` and the rest of the app still works.
 
+The full export contract (every file, its units, the snapshot and split labels in `manifest.json`, and how to detect missing or stale files) is in [`docs/dashboard_data_contract.md`](../docs/dashboard_data_contract.md). It is written for any later front end as well as this app.
+
 | Result file | Used by | Columns |
 | --- | --- | --- |
 | `regime_personas.csv` | tab 4 | `Regime_Cluster`, `Persona`, `Description` |
@@ -57,6 +59,7 @@ If one of the newer result files is missing, the affected section shows a warnin
 | `pnl_bootstrap.csv` | not shown yet; 95% intervals for the selected model's validation P&L gap over the VIX rule, always normal and the random forest, per scenario and block length (`team8_volatility.pnl_uncertainty`) | `validation_start`, `validation_end`, `paired_sessions`, `scenario`, `model`, `benchmark`, `point_estimate_usd_per_day`, `ci_lower_usd_per_day`, `ci_upper_usd_per_day`, `confidence_level`, `interval_includes_zero`, `bootstrap_mean_usd_per_day`, `block_length`, `seed`, `replicates`, `method` |
 | `pnl_bootstrap_distribution.csv` | not shown yet; the 10,000 resampled mean gaps behind the medium-scenario, VIX-rule, 20-session row of `pnl_bootstrap.csv`, for a distribution chart | `scenario`, `model`, `benchmark`, `block_length`, `seed`, `replicate`, `mean_difference_usd_per_day` |
 | `auc_bootstrap.csv` | not shown yet; 95% intervals for the selected model's validation ROC AUC gap with the random forest and the VIX level, per block length (`team8_volatility.auc_uncertainty`) | `validation_start`, `validation_end`, `sessions`, `high_vol_sessions`, `model`, `benchmark`, `model_auc`, `benchmark_auc`, `point_estimate_auc_difference`, `ci_lower_auc_difference`, `ci_upper_auc_difference`, `confidence_level`, `interval_includes_zero`, `bootstrap_mean_auc_difference`, `block_length`, `seed`, `replicates`, `method` |
+| `logistic_coefficients.csv` | not shown yet; intercept and coefficients of the tuned, training-fitted logistic pipeline in model input order. Units and limits: [`docs/dashboard_data_contract.md`](../docs/dashboard_data_contract.md) | `term`, `term_type`, `feature`, `regime_cluster`, `coefficient`, `odds_ratio_per_unit`, `input_unit`, `training_median_imputation`, `training_mean`, `training_sd`, `training_sessions` |
 
 ## Testing the app against another results folder
 

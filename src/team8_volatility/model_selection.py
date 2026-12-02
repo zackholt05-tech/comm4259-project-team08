@@ -1,4 +1,4 @@
-"""Milestone 2 model comparison: tuned LR, decision tree, random forest and a gated MLP.
+"""Model comparison: tuned LR, decision tree, random forest and a gated MLP.
 
 Hyperparameters are chosen by purged, expanding TimeSeriesSplit OOF average precision
 inside the training period. Decision thresholds are chosen on the same training OOF
@@ -194,7 +194,8 @@ def run_models(root: Path, config: dict) -> dict:
         "fit_start": str(train.min().date()), "fit_end": str(train.max().date()),
         "dataset_sha256": sha256(root / "data/prepared/modeling.parquet"),
         "audit_sha256": sha256(root / "data/prepared/audit.parquet"),
-        "config_sha256": config_hash(config), "source_sha256": source_fingerprint(),
+        "config_sha256": config_hash(config), "dependencies_sha256": sha256(root / "requirements.txt"),
+        "source_sha256": source_fingerprint(),
         "runtime": runtime_fingerprint(),
         "artifacts": {path.relative_to(root).as_posix(): sha256(path) for path in outputs.values()},
     }

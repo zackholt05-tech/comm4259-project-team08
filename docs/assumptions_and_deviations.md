@@ -97,7 +97,9 @@ follow-up work. Do not change costs or targets merely to improve this result.
   No actual spread revenue, avoided loss, or market-maker P&L has been measured.
 - Prof. Li approved the external data (Yahoo Finance, FRED) in her proposal feedback.
 - The rubric says COMM 4522; the instructions and repository use COMM 4259.
-- The assigned presentation date is unconfirmed; milestones plan to December 2.
+- **Final presentation schedule (2026-12-02):** the written course instructions list the video as due
+  Saturday, December 5, 2026 at 11:59 p.m. The November 30 feedback notes list a tentative team recording
+  on Thursday, December 3; the internal recording time is not confirmed here.
 - GitHub rejected main protection with HTTP 403, requiring GitHub Pro or public
   visibility. The repository remains private; no upgrade was made. The one-review
   PR workflow is documented and must be followed manually under the current plan.
@@ -252,3 +254,52 @@ preservation.
 - **Why a false alarm now costs more than a missed storm (low and medium).** With calm-day flow 0 and
   inventory kept 0.71, a defensive calm day earns no spread revenue yet still carries 71% of the
   inventory loss. Medium case: a false alarm costs $147,288 a day and a missed storm $132,865.
+
+## Uncertainty intervals for the validation comparisons (2026-12-02)
+
+**Analysis owner:** Zackary Holt (modeling). The original validation bootstrap and its extension are
+recorded in commits `e0864cc` and `369b452`.
+
+- **Why.** Prof. Li's Milestone 2 feedback (2026-11-30) asked for confidence intervals around the
+  $917/day logistic-minus-VIX validation gap and the other main quantitative claims.
+- **Method.** Paired circular block bootstrap with a percentile interval (`pnl_uncertainty.py`,
+  `auc_uncertainty.py`). The daily P&L differences (or both rankers' scores) on the 1,238 validation
+  sessions, 2015-01-02 to 2019-12-02, are resampled in runs of consecutive sessions, read as a loop, and
+  both policies are always scored on the same resampled dates. Block lengths 20 (primary, the label
+  horizon), 40 and 60 sessions; 10,000 resamples per block length; seed 42 (`project.seed`); 95% interval
+  from the 2.5th and 97.5th percentiles (linear interpolation). At a given block length every comparison
+  uses the same seed, so all comparisons resample the same sessions.
+- **Comparisons exported.** `pnl_bootstrap.csv`: the selected model (logistic regression) minus the VIX
+  rule, always-normal quoting and the random forest, in the low, medium and high scenarios, at each block
+  length (27 rows). `auc_bootstrap.csv`: its ROC AUC minus the random forest's and the VIX level's (6 rows;
+  tied scores count half). `pnl_bootstrap_distribution.csv`: the 10,000 resampled means behind the
+  medium-scenario, VIX-rule, 20-session row. All 27 P&L intervals and all 6 AUC intervals include zero.
+- **What the intervals account for.** Which sessions happened to fall in the validation period, with
+  dependence between neighbouring sessions up to roughly the block length.
+- **What they do not account for.** Choosing logistic regression as the best of three models on these same
+  validation sessions (so the gaps lean optimistic); re-tuning or refitting the models or re-choosing the
+  thresholds; uncertainty in the P&L inputs (the robustness grid in `pnl_sensitivity.csv` is the separate
+  check for the two weakest inputs); FRED vintage and revision effects; and conditions unlike 2015-2019.
+  A block that wraps joins the last validation session to the first; the circular variant was chosen so
+  every session is equally likely to be drawn.
+- **Not changed.** Models, thresholds, target, splits and P&L inputs. The validation point estimates are the
+  same numbers as in `model_comparison.csv`.
+
+## Logistic coefficients and the tuned test-scoring path (2026-12-02, Zack)
+
+- **Coefficient export.** `dashboard/results/logistic_coefficients.csv` lists the intercept and coefficients
+  of the tuned logistic pipeline in `artifacts/models/logistic.joblib` (fitted on 1990-2014, C from
+  training-only tuning), in the order the classifier sees them. Numeric rows are per one training standard
+  deviation (population SD of the median-imputed training values); the regime rows are the pipeline's own
+  KMeans regimes (k = 2), not the six GMM persona regimes, and only differences between them are
+  identified. The export rebuilds the pipeline's decision scores from the table and stops if they differ.
+  Units and limits: `docs/dashboard_data_contract.md`.
+- **Test-scoring path for the tuned run.** `freeze-tuned` and `score-tuned-test` (`final_test.py`) freeze
+  and score the selected model and the VIX rule at their training-OOF thresholds for every P&L scenario, plus
+  always-normal and always-defensive, and add the same paired block-bootstrap interval for the
+  model-minus-VIX gap on the test dates. Only the selected model is frozen; the random forest and the other
+  candidates cannot be scored on the test period through this path. The legacy `freeze`/`score-test` path
+  (FN=10 costs) is unchanged, and both paths share one ledger, so the test period can be scored once in
+  total. Procedure: `docs/reproduce.md`. As of this entry the test period has not been scored.
+- **Run record.** `models_run.json` now also records `dependencies_sha256` (the `requirements.txt` lock), which
+  the freeze checks. No model, threshold, target, split or P&L input changed.
