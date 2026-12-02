@@ -53,7 +53,7 @@ We chose the cutoffs using held-out predictions from training folds, then select
 | Always quote normally | Medium | +$913 | −$6,041 to +$8,236 |
 | Random forest | Medium | +$1,120 | −$1,334 to +$3,670 |
 
-ROC AUC measures how well a model ranks high-volatility days above calm days, regardless of the quoting cutoff. The forest ranked days better on this sample; logistic regression earned more in the P&L model at the chosen cutoffs. Neither difference is conclusive. Logistic regression also gives the desk a simpler score to audit. VIX level mattered most in the validation permutation check, followed by the S&P 500’s 20-session return and the Treasury yield spread.
+ROC AUC measures how well a model ranks high-volatility days above calm days, regardless of the quoting cutoff. The forest ranked days better on this sample; logistic regression earned more in the P&L model at the chosen cutoffs. Neither difference is conclusive. Logistic regression gives the desk a score it can audit: the [coefficient export](dashboard/results/logistic_coefficients.csv) shows how each input enters the score. VIX level had the largest standardized coefficient and also mattered most when we shuffled inputs on validation. These checks describe what the model uses, not what causes volatility.
 
 | Ranking benchmark | Benchmark ROC AUC (logistic: 0.736) | Logistic minus benchmark | 95% confidence interval |
 |---|---:|---:|---:|
@@ -70,8 +70,8 @@ We used a paired circular block bootstrap: compare on the same resampled dates a
 
 ## 6. Next steps before the final presentation
 
-1. **Show the uncertainty.** Add the intervals and the [distribution of resampled gains](dashboard/results/pnl_bootstrap_distribution.csv) to the notebook and dashboard. They are available as exports but are not displayed in either yet.
-2. **Score the held-out 2020 onward test period once, without retuning.** It remains unscored. Report missed warnings, false alarms, and the P&L gap against the VIX rule with a new 95% interval using the same method.
-3. **Check the desk’s costs before changing quotes.** In shadow mode, log both recommendations and refine estimates of order flow and inventory retained after widening. In the medium sensitivity grid, retaining 30% of calm-day flow and 50% of inventory makes the random forest the winner.
+1. **Bring the uncertainty into the dashboard.** Notebook §e now shows the intervals and the [distribution of resampled gains](dashboard/results/pnl_bootstrap_distribution.csv). The current Streamlit dashboard does not display them yet.
+2. **Score the held-out period once, after teammate review.** The tuned scoring path is implemented, but the 2020 onward test period is still unscored. It will compare logistic regression with the VIX rule, always quoting normally, and always quoting defensively, without retuning. Report the missed warnings, false alarms, and P&L gap against the VIX rule with a new 95% interval. See the [final test protocol](docs/reproduce.md#final-test-protocol).
+3. **Check the desk’s costs before changing quotes.** In shadow mode, log both recommendations at 4 p.m. ET while the VIX rule still controls quotes. Review disagreements once the 20-session outcome is known and refine the estimates of order flow and inventory retained. In the medium sensitivity grid, retaining 30% of calm-day flow and 50% of inventory makes the random forest the winner.
 
 [Run the dashboard](dashboard/README.md) · [Reproduce the analysis](docs/reproduce.md) · [Model explainer](docs/model_explainer.md)

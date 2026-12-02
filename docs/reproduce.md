@@ -1,17 +1,20 @@
 # Reproducing Team 8's results
 
-Repository guide (moved here from the README, which now holds the Milestone 2 memo).
+Repository guide. The README holds the team's current memo to Prof. Li (dated December 2, 2026).
+The submitted Milestone 2 memo (November 23, 2026) is archived unchanged at
+[`docs/memos/milestone2_memo.md`](memos/milestone2_memo.md); Git tag `milestone-2` marks that submission.
 
 ## Repository layout
 
 | Folder / file | Contents |
 | --- | --- |
-| `README.md` | Milestone 2 progress memo to Prof. Li |
+| `README.md` | Current memo to Prof. Li (December 2, 2026: validation results, intervals, recommendation) |
+| `docs/memos/` | Archived memos; `milestone2_memo.md` is the submitted November 23 memo (tag `milestone-2`) |
 | `data/raw/` | Frozen raw CSV snapshot, `manifest.json` with checksums, `latest.json` pointer |
 | `data/prepared/` | `modeling.parquet` / `modeling.csv` (committed prepared data); other pipeline tables are Git-ignored |
 | `data/DATA_DICTIONARY.md` | Every column used, its meaning, type and source; target marked |
 | `notebooks/Project_Analysis.ipynb` | The analysis in CRISP-DM order, committed with outputs |
-| `dashboard/` | Streamlit app (`app.py`, `views/`), its `requirements.txt`, `README.md`, and the committed `results/` snapshot it reads |
+| `dashboard/` | Streamlit app (`app.py`, `views/`), its `requirements.txt`, `README.md`, and the committed `results/` snapshot it reads ([data contract](dashboard_data_contract.md)) |
 | `AI_USE_LOG.md`, `ai_sessions/` | AI use log and exported Claude Code sessions |
 | `src/`, `tests/` | Reusable `team8_volatility` package and offline tests |
 | `docs/` | Methodology, assumptions, decision table, diagnosis notes, this guide |
@@ -124,7 +127,8 @@ refreshing data, configuration, source code or the numerical runtime.
 - Five expanding CV folds refit the target cutoff, imputer, scaler, cluster
   selection, encoder and classifier. Explicit window dates supplement the gap.
 - KMeans selects k=2..6 using training silhouette (elbow reported); diagonal GMM
-  selects minimum training BIC. Regime IDs are nominal; personas are future work.
+  selects minimum training BIC. Regime IDs are nominal. The six GMM regimes carry the team's
+  persona names (`docs/regime_personas.csv`); the KMeans regime inside each model is separate.
 - Models: logistic regression, decision tree and random forest, plus an MLP that is
   adopted only if it beats them on validation (the team judged its gate not met; see
   `config.yaml` `models.mlp_gate_override`). Each grid point in `models.tuning` is scored
@@ -137,29 +141,79 @@ refreshing data, configuration, source code or the numerical runtime.
   for the validation P&L and ROC AUC gaps use a paired circular block bootstrap (blocks of 20, 40
   and 60 sessions, seed 42, 10,000 replicates), not IID resampling: `pnl_uncertainty.py`,
   `auc_uncertainty.py`; results in `dashboard/results/pnl_bootstrap.csv` and `auc_bootstrap.csv`.
+- The tuned logistic pipeline's coefficients are exported to `dashboard/results/logistic_coefficients.csv`
+  (per training standard deviation; regime indicators are identified only as differences), and the export
+  stops if the table does not rebuild the pipeline's decision scores.
 - Metrics include trapezoidal PR AUC and average precision separately. Constant
   scores can have a misleading trapezoidal PR area; model-selection ties use AP.
 
 See [data dictionary](../data/DATA_DICTIONARY.md) and [methodology](methodology.md).
 
-## Final test protocol — deferred
+## Final test protocol
 
-Baseline, notebook, and appendix commands never evaluate real test performance.
-After the team finishes tuning and validation selection, freeze the selected model
-runs and evaluate all comparisons in one explicit batch:
+The held-out test period remains unscored pending teammate review.
+
+Baseline, models, export, notebook and appendix commands never evaluate real test
+performance. The 2020-present test period is scored **once**, by an explicit command,
+after a teammate has reviewed the scoring code. Two paths exist and share one ledger,
+`artifacts/final_test/test_scoring_ledger.json`, created exclusively when scoring starts:
+once either path has started, neither can run again. A completed or failed attempt
+blocks another attempt; do not delete the ledger to try again.
+
+### Tuned run in P&L terms (`final_test.py`) — the planned final evaluation
+
+Run from the repository root in the activated environment, on the reviewed commit,
+with no local edits (any change to `src/`, `config.yaml`, `requirements.txt`, the
+prepared data or the runtime after freezing makes scoring refuse to start):
+
+```sh
+git status --short        # must print nothing
+make all
+make notebooks
+make check
+python -m team8_volatility.cli freeze-tuned
+python -m team8_volatility.cli score-tuned-test --frozen artifacts/frozen_tuned_evaluation.json --confirm-final
+```
+
+- `make notebooks` reruns the models, so run `freeze-tuned` after it and nothing between the two
+  commands. Rerunning `make` rewrites the model run (its tuning table records timings, and random-forest
+  thresholds have been seen to change in the last floating-point digit between reruns), so its checksums
+  no longer match the freeze and scoring refuses to start. The freeze holds no test
+  information; if this happens before scoring, the team decides whether to remove
+  `artifacts/frozen_tuned_evaluation.json` and freeze again. Never remove the ledger.
+- `freeze-tuned` reads `reports/metrics/models_run.json` (never `baseline_run.json`) and
+  checks the run's artifact checksums, the selected model file, the raw snapshot manifest
+  (via `data/raw/latest.json` and `data_summary.json`), the feature provenance, prepared
+  data and split audit, `config.yaml`, `requirements.txt`, executable source and numerical
+  runtime. It writes `artifacts/frozen_tuned_evaluation.json` (exclusive create) with
+  those hashes, the selected model's and the VIX rule's training-OOF thresholds for every
+  P&L scenario, the P&L inputs and the bootstrap settings. It refuses if the ledger exists.
+- `score-tuned-test` needs `--confirm-final`, re-checks every hash and threshold against
+  the freeze and the test inputs (labels 0/1, VIX present, enough sessions for the longest
+  block) before creating the ledger, then scores the labeled test sessions. It writes
+  `artifacts/final_test/tuned_test_metrics.json`: for each scenario (medium first, then
+  low and high) and each policy (the selected model, the VIX rule, always normal, always
+  defensive), missed warnings, false alarms, warnings caught, defensive days and modeled
+  daily P&L; ROC AUC and average precision of the model and the VIX level; and the paired
+  circular block-bootstrap 95% interval for the model-minus-VIX daily P&L gap at 20, 40
+  and 60-session blocks (10,000 resamples, seed 42), the validation method.
+- Only the selected model is frozen, so the other candidates cannot be test-scored on
+  this path. `artifacts/` is Git-ignored: committing the frozen manifest, ledger and
+  results is a separate team decision. The dashboard export stays validation-only.
+- Tested end to end on synthetic fixtures only (`tests/test_final_test.py`), including
+  stale inputs and a refused second attempt.
+
+### Legacy baseline (FN=10 costs)
 
 ```sh
 python -m team8_volatility.cli freeze --runs artifacts/baseline_run.json
 python -m team8_volatility.cli score-test --frozen artifacts/frozen_evaluation.json --confirm-final
 ```
 
-The freeze example names only the baseline; include each selected model's compatible
-run manifest when those models are implemented. The manifest freezes dataset,
-audit, configuration, dependency, executable-source and pipeline hashes, actual
-numerical-runtime versions, and thresholds. Scoring
-verifies them, then exclusively creates `artifacts/final_test/test_scoring_ledger.json`.
-A completed or failed attempt blocks another attempt; do not delete the ledger to
-try models again. Final comparisons must be interpreted under the declared costs.
+This scores only the untuned baseline logistic model under the normalized
+TP=1/FP=1/FN=10/TN=0 costs and writes `artifacts/final_test/test_metrics.json`. It is
+kept for the original protocol; running it would use the single ledger and block the
+tuned evaluation above.
 
 ## Team workflow
 
@@ -168,7 +222,9 @@ See [CONTRIBUTING](../CONTRIBUTING.md). Each member works on a personal branch; 
 
 ## Team
 
-- Zackary Holt — zackholt05-tech — data pipeline and modeling
+These are the project roles recorded by the team. Presentation and recording assignments are separate.
+
+- Zackary Holt (`zackholt05-tech`): data pipeline, modeling, and bootstrap analysis
 - Antranig Kasbarian — ak47kasba — business & data understanding
 - Armen Boghosian - armen-boghosian - Dashboard & Presentation
 - Vishal Sreedevi — VishalVS23 — regime clustering

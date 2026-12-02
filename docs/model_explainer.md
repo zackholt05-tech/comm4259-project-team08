@@ -2,10 +2,9 @@
 
 A study guide so every Team 8 member can explain the model in Q&A. It is a learning aid, not graded
 writing: the memo, decision table, findings and personas stay the team's own words. AI (Claude) drafted
-this guide from the committed results; every number below comes from `dashboard/results/` or
-`config.yaml` as of commit `b82a364` (2026-11-23). The 95% intervals were added on 2026-12-02 from
-`pnl_bootstrap.csv` and `auc_bootstrap.csv`; the point estimates did not change. If `make all` is rerun
-with different inputs, check the numbers again on the dashboard.
+this guide from the project results in `dashboard/results/` and `config.yaml`. The December 2 exports
+add confidence intervals and training-fit coefficients without changing the reported validation
+point estimates. Check those files again if `make all` is rerun with different inputs.
 
 ## 1. The question in one paragraph
 
@@ -118,8 +117,9 @@ How to read it:
   cumulative P&L).
 - The edge over today's VIX rule is **small**, and its 95% interval includes zero (next subsection). Say so
   honestly; it is a strength to show we know it.
-- The **random forest ranks days slightly better** (higher AUC) but earns less: P&L depends on the few days
-  near the threshold, not on ranking all days. Neither gap is distinguishable from zero.
+- The **random forest had a higher AUC** on validation, but had lower modeled P&L at the training-selected
+  cutoffs. Ranking all days and deciding which days to quote defensively are different tasks. Neither
+  difference is conclusive.
 
 ### How sure are we? 95% intervals (paired block bootstrap)
 
@@ -153,9 +153,22 @@ take the middle 95% of the resampled averages. Blocks of 40 and 60 give similar 
   about the P&L inputs (that is the Tab 3 robustness grid) or refitting the model. Logistic regression was
   also picked as the best of three models on these same validation days, so its gaps lean optimistic; the
   frozen test period is the clean check.
-- **VIX level is by far the most important input** (permutation importance: AP drops 0.168 when VIX is
-  shuffled, versus 0.029 for the next input, the 20-day return). That explains why the model and the VIX
-  rule behave similarly.
+- **VIX level mattered most in the validation permutation check.** Average precision fell by 0.168 when
+  it was shuffled, versus 0.029 for the next input, the 20-session S&P 500 return. The VIX rule and the
+  logistic model both rely on VIX; that does not make the two policies interchangeable.
+
+### What makes the logistic score auditable?
+
+The [coefficient table](../dashboard/results/logistic_coefficients.csv) shows which inputs move the score
+up or down. Holding the other inputs and the regime indicator fixed, an 8.1-point increase in VIX (one
+training standard deviation) multiplies the model’s estimated odds of high volatility by about 5.39.
+That is a change in odds, not probability or proof that VIX causes volatility. The coefficients describe
+the fitted model and have no reported confidence intervals. They are not a substitute for checking which
+inputs contributed to the score on a particular day.
+
+**Suggested dashboard copy:** “The logistic score combines the VIX with recent market conditions. The
+coefficient table shows which inputs raise or lower the score when the other inputs are held fixed.
+This is a shadow signal. The VIX rule still controls quotes.”
 
 ## 7. Regimes (descriptive, Tab 4)
 
@@ -171,7 +184,7 @@ take the middle 95% of the resampled averages. Blocks of 40 and 60 give similar 
 
 - **Robustness (Tab 3):** the two weakest P&L inputs are calm-day flow kept (0) and inventory kept (0.71).
   Re-choosing the thresholds on training data for 15 alternative pairs, logistic regression stays the
-  selected model in **11 of 15**. It changes only when calm-day flow is 0.3 or more with inventory kept
+  selected model in **12 of 15**. It changes only when calm-day flow is 0.3 or more with inventory kept
   0.71 or less. This was a check, not a way to pick inputs.
 - **Latest signal (Tab 5):** the newest session in our data is **2026-10-16**. The training-fit model gives
   a **6.7%** storm probability and the VIX is **16.5**, so every scenario says **Normal**. These dates have
@@ -206,10 +219,8 @@ never warns of a storm. Dollars capture that the two mistakes cost different amo
 ($23,518 vs $22,398 a day), our pre-set rule. The forest ranks days slightly better (AUC 0.753 vs 0.736),
 but profit depends on decisions at the threshold.
 
-**Does the model beat what desks do today?** Slightly, and not reliably: about $917 a day over the VIX rule
-on validation, with a 95% interval of −$1,500 to +$3,380 a day. The VIX is the model's strongest input; the
-next most useful inputs by permutation importance are the 20-day return, the yield curve, the 1-day return
-and volume change.
+**Does the model beat the VIX rule?** The validation point estimate favors it by $917 a day in modeled
+P&L. The 95% interval runs from −$1,500 to +$3,380 a day, so the data do not establish an improvement.
 
 **How confident are we that logistic regression beats the VIX rule?** Not confident enough to switch. The
 95% interval for its daily gain includes zero in every P&L scenario (Section 6). The point estimate favours
@@ -250,7 +261,9 @@ expected P&L, never on validation.
 
 **Did you look at the test set?** No. Only its size and storm share are shown; it is scored once at the end.
 
-**What would you do next?** Show the intervals and the distribution of resampled gains in the notebook and
-dashboard; score the frozen test period once, without retuning, and report its P&L gap over the VIX rule
-with a 95% interval from the same method; in shadow mode, log both recommendations and refine the calm-day
-flow and inventory estimates (README §6); consider recalibrating probabilities as base rates change.
+**What would you do next?** The notebook now shows the intervals, the distribution of resampled gains,
+and the coefficients. Bring those displays into the dashboard. After a teammate reviews the scoring
+code, compare tuned logistic regression with the VIX rule and the two fixed quoting policies on the
+held-out period once, without retuning. Keep the VIX rule in charge in the meantime. At 4 p.m. ET, log
+both recommendations and review disagreements after the 20-session outcomes are known. Use desk
+records to improve the cost estimates; shadow mode does not produce observed P&L for unplaced quotes.
