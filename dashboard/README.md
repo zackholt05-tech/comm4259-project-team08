@@ -54,6 +54,7 @@ If one of the newer result files is missing, the affected section shows a warnin
 | `daily_pnl.csv` | tab 3, cumulative P&L | `Date`, `scenario`, `policy`, `High_Vol_Event`, `defensive`, `pnl` |
 | `pnl_sensitivity.csv` | tab 3, robustness heatmap | `r_calm`, `f`, `scenario`, `policy`, `threshold`, `expected_daily_profit`, `break_even_probability`, `is_team_choice`, `selected` |
 | `latest_signal.csv` | tab 5 | `Date`, `policy`, `scenario`, `score`, `threshold`, `defensive` |
+| `pnl_bootstrap.csv` | not shown yet; validation logistic − VIX P&L interval (`team8_volatility.pnl_uncertainty`) | `validation_start`, `validation_end`, `paired_sessions`, `scenario`, `model`, `benchmark`, `point_estimate_usd_per_day`, `ci_lower_usd_per_day`, `ci_upper_usd_per_day`, `confidence_level`, `interval_includes_zero`, `bootstrap_mean_usd_per_day`, `block_length`, `seed`, `replicates`, `method` |
 
 ## Testing the app against another results folder
 
