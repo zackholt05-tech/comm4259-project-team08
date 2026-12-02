@@ -1,0 +1,4 @@
+validation_start,validation_end,paired_sessions,scenario,model,benchmark,point_estimate_usd_per_day,ci_lower_usd_per_day,ci_upper_usd_per_day,confidence_level,interval_includes_zero,bootstrap_mean_usd_per_day,block_length,seed,replicates,method
+2015-01-02,2019-12-02,1238,medium,logistic,vix_rule,916.8312641,-1500.045137,3380.310331,0.95,True,918.8720282,20,42,10000,"paired circular block bootstrap, percentile interval"
+2015-01-02,2019-12-02,1238,medium,logistic,vix_rule,916.8312641,-1534.997137,3450.21433,0.95,True,934.564546,40,42,10000,"paired circular block bootstrap, percentile interval"
+2015-01-02,2019-12-02,1238,medium,logistic,vix_rule,916.8312641,-1523.34647,3548.352149,0.95,True,932.7139176,60,42,10000,"paired circular block bootstrap, percentile interval"

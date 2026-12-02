@@ -19,6 +19,7 @@ from team8_volatility.data.cache import sha256
 from team8_volatility.features import FEATURES
 from team8_volatility.pnl import scenario_table
 from team8_volatility.pnl_sensitivity import sensitivity_table
+from team8_volatility.pnl_uncertainty import bootstrap_table
 
 RAW_TO_ALIGNED = {"SPX": "SPX_Close", "VIX": "VIX", "USD": "USD", "DGS10": "DGS10", "T10Y2Y": "T10Y2Y",
                   "BAA10Y": "BAA10Y", "DFF": "DFF", "DCOILWTICO": "DCOILWTICO"}
@@ -176,6 +177,9 @@ def export_dashboard(root: Path, config: dict) -> dict:
     }
     for name, frame in frames.items():
         frame.to_csv(out / name, index=False, float_format="%.10g")  # drop thread-order float noise
+    # Uncertainty of the validation logistic-minus-VIX P&L gap, from the daily_pnl.csv just written.
+    bootstrap_table(pd.read_csv(out / "daily_pnl.csv"), config).to_csv(
+        out / "pnl_bootstrap.csv", index=False, float_format="%.10g")
     modeling.join(audit).to_csv(root / "data/prepared/modeling.csv")
     decision_table = root / "docs/decision_table.csv"
     if decision_table.is_file():

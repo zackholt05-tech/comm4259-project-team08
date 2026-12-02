@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-24T04:34:13+00:00",
+  "generated_at": "2026-12-02T06:52:27+00:00",
   "config_sha256": "abd01bea6bf4ad597a36083e976e397278d47d006fa74f1f55350126e3e01fab",
-  "models_run_sha256": "7894f3deba3adf0e0f32226ec6836494d680b3da097df881e2da8b7c9fd7587c",
+  "models_run_sha256": "c4dbf2535c91a609dc752e43516d5b0a43af2692a22e2ca210fd9aa84ce96f75",
   "files": {
     "daily_pnl.csv": "e4cf3fb0408bb9190f81c73c0fa84a8549d06554a4bdf1ca48e0a9c0faec8b89",
     "data_overview.json": "f25592ff62c6ba48c621dec890c4495466245b38e35d9e1d86de5af45d273925",
@@ -12,10 +12,11 @@
     "latest_signal.csv": "a235055c3001d409ab3babd7b13f4250e910dc49d0e708b71c288cd1f58e223e",
     "missing_values.csv": "175cb228849d1abfebf65e1f83b2d6ca51d1780c1068311b53d001d00a6b2c40",
     "model_comparison.csv": "46c800dcc1d68ab4bf7e42e30a5c181a5a3b60c41fa90657fe4cecc8076f431b",
-    "model_run.json": "c5dd6d30083bbf8678eb4bc481ddeee61443366e2413e6728b0eaef6130ecb33",
+    "model_run.json": "46cc7ed3e14787097964317a4f791200ce5f440f9596bbba07c7a6e981457c7f",
     "model_tuning.csv": "de5996719372cfe86a94893dcefaf57982a981077b26bf73c59859959248cfbc",
     "oil_example.csv": "de487f9dc84430d077d8ade76f85d1259b5928eee6c287a6e78735e44bc8b2e7",
     "permutation_importance.csv": "afad68414541441c47cc9dbce59ae19c78dda685663dda18dab0cf7212ca5f9e",
+    "pnl_bootstrap.csv": "012895973eeb9b419ba6ed691eef90a77ea8137f9869aee121aacbb33df8b2a1",
     "pnl_scenarios.csv": "bb9229d2ce1a5acb6c526f3906b9ece0f9a7e0a048c0694abb0cf0d6de43b1f4",
     "pnl_sensitivity.csv": "fd16829e8d2cf18462aa219cf29bf08b4593bdc5c3098e39be75de5c9dc69531",
     "preparation_steps.csv": "8098485d583c8e236c201d093c024f907796c98f8bb3653c1a181107d19e2e81",
