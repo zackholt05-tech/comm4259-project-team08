@@ -6,7 +6,7 @@ import pytest
 
 CONFIG = {
     "project": {"seed": 42},
-    "pnl": {"selection_scenario": "medium"},
+    "pnl": {"selection_scenario": "medium", "scenarios": {"low": {}, "medium": {}}},
     "splits": {"validation_start": "2015-01-01", "test_start": "2020-01-01", "purge": 20},
 }
 
@@ -122,3 +122,31 @@ def test_constant_difference_has_a_zero_width_interval_at_that_constant():
     zero = bootstrap_table(daily_frame(dates, vix, vix), CONFIG, replicates=50)
     assert zero["ci_lower_usd_per_day"].eq(0).all() and zero["ci_upper_usd_per_day"].eq(0).all()
     assert zero["interval_includes_zero"].all()
+
+
+def test_comparisons_cover_each_scenario_and_benchmark_and_skip_the_model_itself():
+    from team8_volatility.pnl_uncertainty import bootstrap_comparisons, bootstrap_table
+
+    *_, daily = random_frame()
+    table = bootstrap_comparisons(daily, CONFIG, "logistic", benchmarks=("vix_rule", "logistic", "always_normal"),
+                                  block_lengths=(5, 10), replicates=200)
+    keys = list(zip(table["scenario"], table["benchmark"], table["block_length"], strict=True))
+    assert keys == [(s, b, length) for s in ("medium", "low") for b in ("vix_rule", "always_normal")
+                    for length in (5, 10)]  # selection scenario first, then config order
+    for scenario in ("medium", "low"):
+        expected = bootstrap_table(daily, CONFIG, scenario, "logistic", "always_normal", (5, 10), 200)
+        got = table[(table["scenario"] == scenario) & (table["benchmark"] == "always_normal")]
+        pd.testing.assert_frame_equal(got.reset_index(drop=True), expected)
+
+
+def test_distribution_is_the_resampled_means_behind_the_table_row():
+    from team8_volatility.pnl_uncertainty import bootstrap_distribution, bootstrap_table
+
+    *_, daily = random_frame()
+    row = bootstrap_table(daily, CONFIG, block_lengths=(10,), replicates=500).iloc[0]
+    dist = bootstrap_distribution(daily, CONFIG, "logistic", block_length=10, replicates=500)
+    assert len(dist) == 500 and dist["replicate"].tolist() == list(range(1, 501))
+    means = dist["mean_difference_usd_per_day"]
+    np.testing.assert_allclose(np.percentile(means, [2.5, 97.5]),
+                               [row["ci_lower_usd_per_day"], row["ci_upper_usd_per_day"]])
+    np.testing.assert_allclose(means.mean(), row["bootstrap_mean_usd_per_day"])

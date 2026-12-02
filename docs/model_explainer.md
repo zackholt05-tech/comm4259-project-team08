@@ -3,8 +3,9 @@
 A study guide so every Team 8 member can explain the model in Q&A. It is a learning aid, not graded
 writing: the memo, decision table, findings and personas stay the team's own words. AI (Claude) drafted
 this guide from the committed results; every number below comes from `dashboard/results/` or
-`config.yaml` as of commit `b82a364` (2026-11-23). If `make all` is rerun with different inputs, check
-the numbers again on the dashboard.
+`config.yaml` as of commit `b82a364` (2026-11-23). The 95% intervals were added on 2026-12-02 from
+`pnl_bootstrap.csv` and `auc_bootstrap.csv`; the point estimates did not change. If `make all` is rerun
+with different inputs, check the numbers again on the dashboard.
 
 ## 1. The question in one paragraph
 
@@ -115,9 +116,43 @@ How to read it:
 - It beats always-normal quoting by about **$913 a day** and the VIX rule by about **$917 a day**. Summed
   over the validation days: logistic **$29.1M**, always normal **$28.0M**, VIX rule **$28.0M** (Tab 3,
   cumulative P&L).
-- The edge over today's VIX rule is **small**. Say so honestly; it is a strength to show we know it.
+- The edge over today's VIX rule is **small**, and its 95% interval includes zero (next subsection). Say so
+  honestly; it is a strength to show we know it.
 - The **random forest ranks days slightly better** (higher AUC) but earns less: P&L depends on the few days
-  near the threshold, not on ranking all days.
+  near the threshold, not on ranking all days. Neither gap is distinguishable from zero.
+
+### How sure are we? 95% intervals (paired block bootstrap)
+
+Prof. Li asked for confidence intervals around the $917 and the other main claims. Method, in plain words:
+keep every model and threshold fixed, and resample the 1,238 validation days in **blocks of 20 consecutive
+sessions** (the label horizon, because neighbouring days share most of their 20-day window). Both policies
+are scored on the **same resampled days**, so the comparison is paired. Repeat 10,000 times (seed 42) and
+take the middle 95% of the resampled averages. Blocks of 40 and 60 give similar intervals. Code:
+`pnl_uncertainty.py` and `auc_uncertainty.py`; results: `dashboard/results/pnl_bootstrap.csv` and
+`auc_bootstrap.csv`.
+
+| Medium scenario, logistic regression minus... | Point estimate | 95% interval (20-session blocks) |
+|---|---|---|
+| VIX rule, daily P&L | +$917 | −$1,500 to +$3,380 |
+| Always normal, daily P&L | +$913 | −$6,041 to +$8,236 |
+| Random forest, daily P&L | +$1,120 | −$1,334 to +$3,670 |
+| Random forest, ROC AUC | −0.017 | −0.064 to +0.031 |
+| VIX level, ROC AUC | −0.009 | −0.046 to +0.025 |
+
+- **Every interval includes zero**, including the low and high scenarios (logistic minus VIX rule: +$1,547,
+  interval −$543 to +$3,789 in low; +$1,280, interval −$2,877 to +$5,246 in high). All 27 P&L rows and all
+  6 AUC rows in the two files include zero.
+- **What it means:** on 2015–2019 data we cannot rule out that the logistic model earns the same as the VIX
+  rule, or somewhat less. It does **not** prove the two are equal; the data are also consistent with a gain
+  of a few thousand dollars a day. This is why the recommendation is to run the model alongside the VIX rule
+  rather than switch.
+- **Why the always-normal interval is so wide:** the two policies differ on every warning day, and each of
+  those days swings P&L by over $100,000; the VIX-rule comparison differs only on the days the two signals
+  disagree.
+- **What the intervals leave out:** they cover which market days happened to fall in 2015–2019, not doubts
+  about the P&L inputs (that is the Tab 3 robustness grid) or refitting the model. Logistic regression was
+  also picked as the best of three models on these same validation days, so its gaps lean optimistic; the
+  frozen test period is the clean check.
 - **VIX level is by far the most important input** (permutation importance: AP drops 0.168 when VIX is
   shuffled, versus 0.029 for the next input, the 20-day return). That explains why the model and the VIX
   rule behave similarly.
@@ -156,8 +191,9 @@ How to read it:
 - **P&L inputs are assumptions** from published studies and training data, not the desk's real P&L; the
   calm-day flow (0) has no source and largely sets the threshold.
 - **The win over the VIX rule is small**, and validation has only 225 storm days.
-- **Overlapping 20-day windows** make neighbouring days' outcomes correlated, so we report no standard
-  confidence intervals.
+- **Overlapping 20-day windows** make neighbouring days' outcomes correlated, so standard (IID) confidence
+  intervals would be too narrow. Our intervals resample blocks of 20, 40 and 60 sessions instead (Section 6),
+  and every one of them includes zero.
 - **Base rates shift:** 25.0% stormy days in training, 18.2% in validation, 28.0% in test.
 - **FRED revisions:** today's FRED history may differ from what was published at the time.
 
@@ -170,9 +206,25 @@ never warns of a storm. Dollars capture that the two mistakes cost different amo
 ($23,518 vs $22,398 a day), our pre-set rule. The forest ranks days slightly better (AUC 0.753 vs 0.736),
 but profit depends on decisions at the threshold.
 
-**Does the model beat what desks do today?** Slightly: about $917 a day over the VIX rule on validation.
-The VIX is the model's strongest input; the next most useful inputs by permutation importance are the
-20-day return, the yield curve, the 1-day return and volume change.
+**Does the model beat what desks do today?** Slightly, and not reliably: about $917 a day over the VIX rule
+on validation, with a 95% interval of −$1,500 to +$3,380 a day. The VIX is the model's strongest input; the
+next most useful inputs by permutation importance are the 20-day return, the yield curve, the 1-day return
+and volume change.
+
+**How confident are we that logistic regression beats the VIX rule?** Not confident enough to switch. The
+95% interval for its daily gain includes zero in every P&L scenario (Section 6). The point estimate favours
+the model, but a gain of zero, or a small loss, fits the 2015–2019 data too.
+
+**How much uncertainty surrounds the financial benefit?** About ±$2,400 a day around the $917: the interval
+runs from −$1,500 to +$3,380. Over the 1,238 validation days that is a range of roughly −$1.9M to +$4.2M.
+
+**Could the improvement be noise?** Yes, we cannot rule that out. That is why we recommend running the model
+alongside the VIX rule without changing quotes, and checking it once on the frozen test period, instead of
+replacing the rule now.
+
+**Why blocks and not ordinary resampling?** Each day's label covers the next 20 sessions, so neighbouring
+days are not independent. Resampling single days would pretend they are and give intervals that are too
+narrow. Blocks of 20 sessions keep that dependence; 40 and 60 give similar answers.
 
 **Why is the MLP not used?** On the first run it passed the rule only by quoting defensively almost every
 day, and the team judged the gate not met. With the final P&L inputs it fails the rule outright ($18,129
@@ -198,5 +250,7 @@ expected P&L, never on validation.
 
 **Did you look at the test set?** No. Only its size and storm share are shown; it is scored once at the end.
 
-**What would you do next?** Score the frozen test period once; check how sensitive results are to the
-calm-day flow assumption; consider recalibrating probabilities as base rates change.
+**What would you do next?** Show the intervals and the distribution of resampled gains in the notebook and
+dashboard; score the frozen test period once, without retuning, and report its P&L gap over the VIX rule
+with a 95% interval from the same method; in shadow mode, log both recommendations and refine the calm-day
+flow and inventory estimates (README §6); consider recalibrating probabilities as base rates change.

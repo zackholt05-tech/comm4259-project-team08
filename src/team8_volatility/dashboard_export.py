@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from team8_volatility.auc_uncertainty import auc_bootstrap_table
 from team8_volatility.commands import load_modeling
 from team8_volatility.config import config_hash, write_json
 from team8_volatility.dashboard_extras import daily_pnl, latest_signal, regime_personas
@@ -19,7 +20,7 @@ from team8_volatility.data.cache import sha256
 from team8_volatility.features import FEATURES
 from team8_volatility.pnl import scenario_table
 from team8_volatility.pnl_sensitivity import sensitivity_table
-from team8_volatility.pnl_uncertainty import bootstrap_table
+from team8_volatility.pnl_uncertainty import bootstrap_comparisons, bootstrap_distribution
 
 RAW_TO_ALIGNED = {"SPX": "SPX_Close", "VIX": "VIX", "USD": "USD", "DGS10": "DGS10", "T10Y2Y": "T10Y2Y",
                   "BAA10Y": "BAA10Y", "DFF": "DFF", "DCOILWTICO": "DCOILWTICO"}
@@ -177,9 +178,15 @@ def export_dashboard(root: Path, config: dict) -> dict:
     }
     for name, frame in frames.items():
         frame.to_csv(out / name, index=False, float_format="%.10g")  # drop thread-order float noise
-    # Uncertainty of the validation logistic-minus-VIX P&L gap, from the daily_pnl.csv just written.
-    bootstrap_table(pd.read_csv(out / "daily_pnl.csv"), config).to_csv(
-        out / "pnl_bootstrap.csv", index=False, float_format="%.10g")
+    # Uncertainty of the selected model's validation P&L and AUC gaps, from the files just written.
+    daily, best = pd.read_csv(out / "daily_pnl.csv"), run["best_model"]
+    uncertainty = {
+        "pnl_bootstrap.csv": bootstrap_comparisons(daily, config, best),
+        "pnl_bootstrap_distribution.csv": bootstrap_distribution(daily, config, best),
+        "auc_bootstrap.csv": auc_bootstrap_table(pd.read_csv(out / "validation_predictions.csv"), config, best),
+    }
+    for name, frame in uncertainty.items():
+        frame.to_csv(out / name, index=False, float_format="%.10g")
     modeling.join(audit).to_csv(root / "data/prepared/modeling.csv")
     decision_table = root / "docs/decision_table.csv"
     if decision_table.is_file():
