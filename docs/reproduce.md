@@ -133,7 +133,10 @@ refreshing data, configuration, source code or the numerical runtime.
   for each `pnl.scenarios` case. OOF labels use each fold's training-derived cutoff.
 - The P&L inputs (volume, spread, inventory, adverse moves, flow kept) are **team
   assumptions** from published studies and training data (sources in
-  `assumptions_and_deviations.md`), not measured P&L. Daily outcomes overlap; no IID confidence intervals.
+  `assumptions_and_deviations.md`), not measured P&L. Daily outcomes overlap, so 95% intervals
+  for the validation P&L and ROC AUC gaps use a paired circular block bootstrap (blocks of 20, 40
+  and 60 sessions, seed 42, 10,000 replicates), not IID resampling: `pnl_uncertainty.py`,
+  `auc_uncertainty.py`; results in `dashboard/results/pnl_bootstrap.csv` and `auc_bootstrap.csv`.
 - Metrics include trapezoidal PR AUC and average precision separately. Constant
   scores can have a misleading trapezoidal PR area; model-selection ties use AP.
 

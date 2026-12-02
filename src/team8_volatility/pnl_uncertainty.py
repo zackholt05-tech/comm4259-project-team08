@@ -23,12 +23,18 @@ that do not wrap (the moving-block bootstrap) underweight the first and last
 near an end. The cost is that a block crossing the wrap joins the last validation session to the
 first. ``bootstrap_mean_usd_per_day`` reports the centre of the resampled means next to the
 point estimate; they differ only by simulation noise.
+
+``bootstrap_comparisons`` repeats the table for the selected model against each benchmark in
+``BENCHMARKS`` in every P&L scenario, and ``bootstrap_distribution`` returns the resampled means
+behind one row so the distribution can be plotted. All use the same seed, so for a given block
+length every comparison resamples the same sessions.
 """
 
 import numpy as np
 import pandas as pd
 
 BLOCK_LENGTHS = (20, 40, 60)  # 20 = label horizon (primary); 40 and 60 are sensitivity checks
+BENCHMARKS = ("vix_rule", "always_normal", "random_forest")  # today's rule, doing nothing, runner-up model
 REPLICATES = 10_000
 CONFIDENCE = 0.95
 METHOD = "paired circular block bootstrap, percentile interval"
@@ -88,22 +94,30 @@ def block_indices(starts: np.ndarray, block_length: int, n: int) -> np.ndarray:
     return runs.reshape(len(starts), -1)[:, :n]
 
 
+def block_starts(n: int, block_length: int, replicates: int, seed: int) -> np.ndarray:
+    """Block start positions, one row per replicate, from a fresh ``numpy.random.default_rng(seed)``.
+
+    Depends only on (n, block_length, replicates, seed), so any two series of the same length
+    resampled with the same arguments use the same sessions.
+    """
+    if not 1 <= block_length <= n:
+        raise ValueError(f"block_length must be between 1 and the series length ({n})")
+    if replicates < 1:
+        raise ValueError("replicates must be at least 1")
+    return np.random.default_rng(seed).integers(0, n, size=(replicates, -(-n // block_length)))
+
+
 def circular_block_means(values, block_length: int, replicates: int, seed: int) -> np.ndarray:
     """Mean of each of ``replicates`` circular block resamples of the 1-D series ``values``.
 
-    A fresh ``numpy.random.default_rng(seed)`` draws every block start up front, so the result
-    depends only on (values, block_length, replicates, seed).
+    Every block start is drawn up front by ``block_starts``, so the result depends only on
+    (values, block_length, replicates, seed).
     """
     x = np.asarray(values, dtype=float)
     if x.ndim != 1 or x.size == 0 or not np.isfinite(x).all():
         raise ValueError("Values must be a nonempty 1-D series of finite numbers")
     n = x.size
-    if not 1 <= block_length <= n:
-        raise ValueError(f"block_length must be between 1 and the series length ({n})")
-    if replicates < 1:
-        raise ValueError("replicates must be at least 1")
-    rng = np.random.default_rng(seed)
-    starts = rng.integers(0, n, size=(replicates, -(-n // block_length)))
+    starts = block_starts(n, block_length, replicates, seed)
     means = np.empty(replicates)
     for first in range(0, replicates, _CHUNK):
         batch = starts[first:first + _CHUNK]
@@ -140,3 +154,34 @@ def bootstrap_table(daily: pd.DataFrame, config: dict, scenario: str | None = No
             "seed": seed, "replicates": int(replicates), "method": METHOD,
         })
     return pd.DataFrame(rows, columns=list(COLUMNS))
+
+
+def scenario_order(config: dict) -> list[str]:
+    """P&L scenarios with the selection scenario first, then the rest in ``config.yaml`` order."""
+    selection = config["pnl"]["selection_scenario"]
+    return [selection, *(name for name in config["pnl"]["scenarios"] if name != selection)]
+
+
+def bootstrap_comparisons(daily: pd.DataFrame, config: dict, model: str, benchmarks=BENCHMARKS,
+                          block_lengths=BLOCK_LENGTHS, replicates: int = REPLICATES,
+                          seed: int | None = None) -> pd.DataFrame:
+    """``bootstrap_table`` for ``model`` against each benchmark (skipping itself) in every scenario.
+
+    Rows run scenario (selection scenario first), then benchmark, then block length.
+    """
+    tables = [bootstrap_table(daily, config, scenario, model, benchmark, block_lengths, replicates, seed)
+              for scenario in scenario_order(config) for benchmark in benchmarks if benchmark != model]
+    return pd.concat(tables, ignore_index=True)
+
+
+def bootstrap_distribution(daily: pd.DataFrame, config: dict, model: str, benchmark: str = "vix_rule",
+                           scenario: str | None = None, block_length: int = BLOCK_LENGTHS[0],
+                           replicates: int = REPLICATES, seed: int | None = None) -> pd.DataFrame:
+    """The resampled means behind one ``bootstrap_table`` row, one row per replicate, for plotting."""
+    scenario = config["pnl"]["selection_scenario"] if scenario is None else scenario
+    seed = int(config["project"]["seed"] if seed is None else seed)
+    difference = paired_differences(daily, config, scenario, model, benchmark)["difference"].to_numpy()
+    means = circular_block_means(difference, int(block_length), int(replicates), seed)
+    return pd.DataFrame({"scenario": scenario, "model": model, "benchmark": benchmark,
+                         "block_length": int(block_length), "seed": seed, "replicate": np.arange(1, replicates + 1),
+                         "mean_difference_usd_per_day": means})
