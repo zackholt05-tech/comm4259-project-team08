@@ -131,9 +131,9 @@ follow-up work. Do not change costs or targets merely to improve this result.
   (0.125-0.192) and one held-out fold has 89% events, so pooled probabilities are
   poorly calibrated over time. The VIX rule, on an absolute scale, does not collapse.
   Not changed after seeing validation; listed as next work.
-- **Validation use.** Validation (2015-2019) chooses the best model and reports
-  results. The 2020-present test period is still unscored; only its size and
-  high-volatility share (28.0%) are reported.
+- **Validation use at this checkpoint.** Validation (2015-2019) was used to choose the model and report
+  results. At this point, the team reported only the test sample size and high-volatility share (28.0%).
+  The December 4 entry below records the final evaluation.
 - **Notebooks.** The six phase notebooks were replaced by one
   `notebooks/Project_Analysis.ipynb` (course requirement), committed with outputs.
 - **Committed outputs.** `data/prepared/modeling.{parquet,csv}` and
@@ -303,3 +303,15 @@ recorded in commits `e0864cc` and `369b452`.
   total. Procedure: `docs/reproduce.md`. As of this entry the test period has not been scored.
 - **Run record.** `models_run.json` now also records `dependencies_sha256` (the `requirements.txt` lock), which
   the freeze checks. No model, threshold, target, split or P&L input changed.
+
+## Completed holdout evaluation (2026-12-04)
+
+- **Scope.** From commit `87f076f`, the team scored the frozen logistic model, VIX rule, always-normal
+  and always-defensive policies once. The October 16 snapshot, training-chosen thresholds, and P&L
+  inputs were unchanged. There was no retuning, and no alternative models were scored on test.
+- **Uncertainty.** The test comparison uses matched holdout days and the same paired circular block
+  bootstrap settings as validation. Medium and low scenario intervals for the logistic-minus-VIX
+  P&L gap exclude zero at all three block lengths; the high scenario intervals do not. These intervals
+  do not cover uncertainty in desk costs or in the model-selection process.
+- **Run record.** The shared ledger is complete. The [final test protocol](reproduce.md#final-test-protocol)
+  identifies the local artifacts; the dashboard contract still excludes test performance.

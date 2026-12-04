@@ -1,0 +1,182 @@
+/*
+ * KARG Alpha design tokens (the Late Edition system: night and day editions).
+ *
+ * The only file in the app with raw color values. Colors are RGB channels so
+ * any rule can apply alpha: rgb(var(--c-ink) / 0.4). Night is the default;
+ * day applies with <html data-theme="light">, set before first paint by the
+ * inline script in index.html.
+ *
+ * Roles:
+ *   ground / raised       page and lifted surfaces (inputs, hover rows)
+ *   rule / rule-strong    hairlines and control borders
+ *   rule-heavy            section rules, table heads, masthead double rule
+ *   ink / ink-2 / ink-3   text steps
+ *   red                   losses and the current place ONLY (never status)
+ *   series-2, grid, hatch chart grey, gridlines, unavailable texture
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-ground: 18 18 17;
+  --c-raised: 31 31 29;
+  --c-rule: 47 47 44;
+  --c-rule-strong: 107 106 101;
+  --c-rule-heavy: 216 214 208;
+  --c-ink: 236 235 230;
+  --c-ink-2: 182 180 173;
+  --c-ink-3: 144 142 136;
+  --c-red: 242 102 106;
+  --c-on-red: 18 18 17;
+  --c-series-2: 143 141 135;
+  --c-grid: 34 34 32;
+  --c-hatch: 58 58 54;
+  --c-scrim: 0 0 0;
+  --dither-1: 0.045;
+  --dither-2: 0.09;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-ground: 245 245 242;
+  --c-raised: 233 232 227;
+  --c-rule: 210 208 201;
+  --c-rule-strong: 133 132 126;
+  --c-rule-heavy: 20 20 20;
+  --c-ink: 20 20 20;
+  --c-ink-2: 71 71 68;
+  --c-ink-3: 100 100 95;
+  --c-red: 176 0 28;
+  --c-on-red: 255 255 255;
+  --c-series-2: 125 124 119;
+  --c-grid: 226 225 220;
+  --c-hatch: 201 199 192;
+  --c-scrim: 20 20 20;
+  --dither-1: 0.04;
+  --dither-2: 0.08;
+}
+
+/* The launch page: always Night, with a stronger ground (still at most 15% ink, behind large type). */
+html[data-launch][data-theme] {
+  --dither-1: 0.07;
+  --dither-2: 0.14;
+}
+
+/* No-JS fallback: follow the OS when the init script could not run. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --c-ground: 245 245 242;
+    --c-raised: 233 232 227;
+    --c-rule: 210 208 201;
+    --c-rule-strong: 133 132 126;
+    --c-rule-heavy: 20 20 20;
+    --c-ink: 20 20 20;
+    --c-ink-2: 71 71 68;
+    --c-ink-3: 100 100 95;
+    --c-red: 176 0 28;
+    --c-on-red: 255 255 255;
+    --c-series-2: 125 124 119;
+    --c-grid: 226 225 220;
+    --c-hatch: 201 199 192;
+    --c-scrim: 20 20 20;
+    --dither-1: 0.04;
+    --dither-2: 0.08;
+  }
+}
+
+:root {
+  /* Typefaces: self-hosted variable fonts (src/main.tsx), with metric-near fallbacks. */
+  --font-serif: "Source Serif 4 Variable", "Source Serif Pro", Georgia, serif;
+  --font-sans: "Sofia Sans Semi Condensed Variable", "Arial Narrow", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale (px). Agate = dense tables; base = UI; read = prose. */
+  --text-flag: 10.5px;
+  --text-meta: 12px;
+  --text-agate: 13px;
+  --text-base: 14px;
+  --text-read: 16px;
+  --text-h3: 15px;
+  --text-h2: 18px;
+  --text-h1: 24px;
+  --text-title: 28px;
+  --text-name: 34px;
+  --text-lead: 38px;
+
+  /* Spacing (4px base). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Rules. */
+  --rule-section: 3px;
+  --rule-hair: 1px;
+
+  /* Layout. */
+  --masthead-h: 50px;
+  --statusline-h: 26px;
+  --content-max: 1680px;
+
+  /* Motion. Reduced motion removes all of it (base.css, motion.css). */
+  --motion-press: 80ms;
+  --motion-hover: 120ms;
+  --motion-menu: 160ms;
+  --motion-dialog: 220ms;
+  --motion-view: 260ms;
+  --motion-mark: 280ms;
+  --motion-draw: 760ms;
+  --motion-set: 340ms;
+  --motion-roll: 320ms;
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Stacking. */
+  --z-sticky: 10;
+  --z-masthead: 30;
+  --z-popover: 40;
+}
+
+/*
+ * Density (Display menu): multipliers for type size, spacing and line height
+ * in the workspace only (.cd-main). The masthead, status line, bottom bar and
+ * launch page sit outside it and stay compact; rules, focus rings and chart
+ * strokes are never scaled. Compact is 1, so its layout is unchanged.
+ * lib/display.ts DENSITY_SCALE holds the same numbers (tests/density.test.ts).
+ */
+:root { --d-text: 1; --d-space: 1; --d-lead: 1; }
+html[data-density="comfortable"] .cd-main { --d-text: 1.07; --d-space: 1.25; --d-lead: 1.05; }
+html[data-density="spacious"] .cd-main { --d-text: 1.14; --d-space: 1.5; --d-lead: 1.1; }
+@media (max-width: 700px) {
+  html[data-density="spacious"] .cd-main { --d-text: 1.07; --d-space: 1.25; --d-lead: 1.05; }
+}
+/* The workspace's own type and space scale, computed against its multipliers. */
+.cd-main {
+  --text-flag: calc(10.5px * var(--d-text));
+  --text-meta: calc(12px * var(--d-text));
+  --text-agate: calc(13px * var(--d-text));
+  --text-base: calc(14px * var(--d-text));
+  --text-read: calc(16px * var(--d-text));
+  --text-h3: calc(15px * var(--d-text));
+  --text-h2: calc(18px * var(--d-text));
+  --text-h1: calc(24px * var(--d-text));
+  --text-title: calc(28px * var(--d-text));
+  --text-name: calc(34px * var(--d-text));
+  --text-lead: calc(38px * var(--d-text));
+  --space-1: calc(4px * var(--d-space));
+  --space-2: calc(8px * var(--d-space));
+  --space-3: calc(12px * var(--d-space));
+  --space-4: calc(16px * var(--d-space));
+  --space-5: calc(20px * var(--d-space));
+  --space-6: calc(24px * var(--d-space));
+  --space-8: calc(32px * var(--d-space));
+  --space-10: calc(40px * var(--d-space));
+  font-size: var(--text-base);
+  line-height: calc(1.45 * var(--d-lead));
+}

@@ -151,7 +151,13 @@ See [data dictionary](../data/DATA_DICTIONARY.md) and [methodology](methodology.
 
 ## Final test protocol
 
-The held-out test period remains unscored pending teammate review.
+**Completed December 4, 2026. Do not rerun.** The tuned holdout was scored once from
+commit `87f076f` using raw snapshot `20261017T004636_cd3e6628`. The scorer finished at
+08:35:50 UTC and the shared ledger records `complete`. It evaluated 1,687 decision sessions
+(2020-01-02 through 2026-09-18), including 472 high-volatility events. The results JSON records
+the SHA-256 of the freeze manifest; it matches the saved file. The [project memo](../README.md#44-check-the-selected-policy-on-the-holdout)
+reports the main outcomes. The original freeze, ledger and metrics JSON are local, Git-ignored
+artifacts; the normal analysis and dashboard export do not regenerate them.
 
 Baseline, models, export, notebook and appendix commands never evaluate real test
 performance. The 2020-present test period is scored **once**, by an explicit command,
@@ -160,11 +166,12 @@ after a teammate has reviewed the scoring code. Two paths exist and share one le
 once either path has started, neither can run again. A completed or failed attempt
 blocks another attempt; do not delete the ledger to try again.
 
-### Tuned run in P&L terms (`final_test.py`) — the planned final evaluation
+### Tuned run in P&L terms (`final_test.py`)
 
-Run from the repository root in the activated environment, on the reviewed commit,
-with no local edits (any change to `src/`, `config.yaml`, `requirements.txt`, the
-prepared data or the runtime after freezing makes scoring refuse to start):
+The sequence below documents the completed run. It is not an instruction to score again.
+The run started from a clean checkout of the reviewed commit in the activated environment.
+Changes to `src/`, `config.yaml`, `requirements.txt`, the prepared data or the runtime after
+freezing would have caused scoring to refuse to start:
 
 ```sh
 git status --short        # must print nothing
@@ -200,7 +207,7 @@ python -m team8_volatility.cli score-tuned-test --frozen artifacts/frozen_tuned_
 - Only the selected model is frozen, so the other candidates cannot be test-scored on
   this path. `artifacts/` is Git-ignored: committing the frozen manifest, ledger and
   results is a separate team decision. The dashboard export stays validation-only.
-- Tested end to end on synthetic fixtures only (`tests/test_final_test.py`), including
+- Automated end-to-end tests use synthetic fixtures only (`tests/test_final_test.py`), including
   stale inputs and a refused second attempt.
 
 ### Legacy baseline (FN=10 costs)
@@ -212,8 +219,8 @@ python -m team8_volatility.cli score-test --frozen artifacts/frozen_evaluation.j
 
 This scores only the untuned baseline logistic model under the normalized
 TP=1/FP=1/FN=10/TN=0 costs and writes `artifacts/final_test/test_metrics.json`. It is
-kept for the original protocol; running it would use the single ledger and block the
-tuned evaluation above.
+kept for the original protocol. The completed tuned evaluation consumes the shared attempt,
+so the legacy scorer must not be run on the real holdout.
 
 ## Team workflow
 

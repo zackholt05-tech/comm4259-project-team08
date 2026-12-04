@@ -1,0 +1,44 @@
+{
+  "name": "closing-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KARG Alpha: a static decision brief for the 4 p.m. SPX ETF quote posture, built from the validated dashboard exports.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "stage": "tsx scripts/stage-data.ts",
+    "dev": "npm run stage && vite",
+    "build": "npm run stage && tsc -b && vite build && npm run scan",
+    "preview": "vite preview --port 4173 --strictPort",
+    "scan": "tsx scripts/scan-dist.ts",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "smoke": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run smoke"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans-semi-condensed": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

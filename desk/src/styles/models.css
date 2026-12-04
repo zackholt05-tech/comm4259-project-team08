@@ -1,0 +1,76 @@
+/*
+ * Models lab (views/models*.tsx): the leaderboard, the tabbed lab for the
+ * selected policy, the confusion matrix and the what-if figures. Ruled and
+ * typographic like the rest; the only boxed element is the what-if label,
+ * dashed like the cutoff it describes.
+ */
+.cd-kicker-row { display: flex; align-items: center; gap: calc(6px * var(--d-space)); margin: 0 0 calc(4px * var(--d-space)); }
+.cd-kicker-row .cd-kicker { margin: 0; }
+
+/* Tabs share the segment look: the selected tab is ink-underlined. */
+.cd-tabs [role="tab"][aria-selected="true"] { color: rgb(var(--c-ink)); font-weight: 700; box-shadow: inset 0 -2px 0 rgb(var(--c-ink)); }
+.cd-tabs [role="tab"]:focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: 2px; }
+
+.cd-board-note { margin: 0 0 calc(6px * var(--d-space)); font-family: var(--font-serif); font-style: italic; font-size: calc(13px * var(--d-text)); color: rgb(var(--c-ink-2)); }
+.cd-board caption { padding: 0; }
+.cd-board td[data-col="cutoff"] { white-space: nowrap; }
+.cd-board .cd-row-link { white-space: nowrap; }
+.cd-board .cd-posture-table__role { white-space: nowrap; }
+
+.cd-models .cd-lab { margin-top: calc(32px * var(--d-space)); }
+.cd-lab__panel { padding-top: calc(14px * var(--d-space)); }
+.cd-lab__panel:focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: 4px; }
+.cd-lab > .cd-disclosure { margin-top: calc(22px * var(--d-space)); }
+.cd-lab__flag {
+  display: inline-block; margin: 0 0 calc(14px * var(--d-space)); padding: calc(3px * var(--d-space)) calc(8px * var(--d-space));
+  border: var(--rule-hair) dashed rgb(var(--c-rule-strong)); font-size: var(--text-meta); font-weight: 600; color: rgb(var(--c-ink-2));
+}
+.cd-lab__notes { margin-top: calc(14px * var(--d-space)); }
+
+/* Cutoff lab: controls, figures and matrix beside the two charts. */
+.cd-lab-cutoff__grid {
+  display: grid; grid-template-columns: minmax(calc(280px * var(--d-text)), calc(360px * var(--d-text))) minmax(0, 1fr);
+  gap: calc(20px * var(--d-space)) calc(36px * var(--d-space)); align-items: start;
+}
+.cd-lab-cutoff__side { display: grid; gap: calc(14px * var(--d-space)); align-content: start; min-width: 0; }
+.cd-lab-cutoff__side > .cd-btn { justify-self: start; }
+.cd-lab-cutoff__charts { display: grid; gap: calc(18px * var(--d-space)); min-width: 0; }
+
+.cd-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 calc(12px * var(--d-space)); margin: 0; border-top: var(--rule-hair) solid rgb(var(--c-rule-heavy)); }
+.cd-figures > div { padding: calc(6px * var(--d-space)) 0; min-width: 0; }
+.cd-figures > div:first-child { grid-column: 1 / -1; border-bottom: var(--rule-hair) solid rgb(var(--c-rule)); }
+.cd-figures dt { font-size: var(--text-meta); color: rgb(var(--c-ink-3)); }
+.cd-figures dd { margin: 0; font-size: calc(15px * var(--d-text)); font-weight: 600; font-variant-numeric: tabular-nums; color: rgb(var(--c-ink)); }
+.cd-figures dd.cd-figures__lead { font-family: var(--font-serif); font-size: calc(28px * var(--d-text)); line-height: calc(1.1 * var(--d-lead)); }
+.cd-figures dd.cd-figures__delta { font-size: var(--text-meta); font-weight: 500; color: rgb(var(--c-ink-2)); }
+
+/* Confusion matrix: what followed (rows) by posture (columns). */
+.cd-confusion { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cd-confusion caption { caption-side: top; padding: 0 0 calc(6px * var(--d-space)); text-align: left; font-family: var(--font-serif); font-style: italic; font-size: calc(13px * var(--d-text)); color: rgb(var(--c-ink-2)); }
+.cd-confusion thead th, .cd-confusion thead td { padding: 0 calc(8px * var(--d-space)) calc(4px * var(--d-space)); border-bottom: var(--rule-hair) solid rgb(var(--c-rule-heavy)); font-size: var(--text-meta); font-weight: 600; text-align: left; color: rgb(var(--c-ink-2)); }
+.cd-confusion tbody th { width: 30%; padding: calc(8px * var(--d-space)) calc(8px * var(--d-space)) calc(8px * var(--d-space)) 0; font-size: var(--text-meta); font-weight: 600; text-align: left; vertical-align: top; color: rgb(var(--c-ink-2)); }
+.cd-confusion td { padding: calc(8px * var(--d-space)); vertical-align: top; border-left: var(--rule-hair) solid rgb(var(--c-rule)); }
+.cd-confusion tbody tr + tr > * { border-top: var(--rule-hair) solid rgb(var(--c-rule)); }
+.cd-confusion__name, .cd-confusion__payoff, .cd-confusion__delta { display: block; font-size: var(--text-meta); line-height: calc(1.35 * var(--d-lead)); color: rgb(var(--c-ink-3)); }
+.cd-confusion__count { display: block; font-family: var(--font-serif); font-size: calc(22px * var(--d-text)); font-weight: 600; line-height: calc(1.2 * var(--d-lead)); font-variant-numeric: tabular-nums; color: rgb(var(--c-ink)); }
+.cd-confusion__delta { color: rgb(var(--c-ink-2)); }
+
+.cd-check { display: inline-flex; align-items: center; gap: calc(6px * var(--d-space)); font-size: var(--text-meta); font-weight: 600; color: rgb(var(--c-ink-2)); cursor: pointer; }
+.cd-check input { width: 14px; height: 14px; margin: 0; accent-color: rgb(var(--c-ink)); }
+.cd-lab-curves .cd-columns { margin-top: calc(10px * var(--d-space)); }
+.cd-lab-curves > .cd-section { margin-top: calc(24px * var(--d-space)); }
+.cd-lab-time .cd-meta { max-width: 84ch; }
+.cd-scrub__hint { color: rgb(var(--c-ink-3)); font-style: italic; }
+
+@media (max-width: 1023px) {
+  .cd-lab-cutoff__grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* On a narrow screen the leaderboard scrolls sideways; the policy column stays put. */
+@media (max-width: 700px) {
+  .cd-board thead th:first-child, .cd-board tbody th { position: sticky; left: 0; z-index: 1; background: rgb(var(--c-ground)); box-shadow: inset -1px 0 0 rgb(var(--c-rule)); }
+  /* Opaque even under hover (which sticks after a tap), so scrolled cells never show through. */
+  .cd-board tbody tr:hover > th { background: rgb(var(--c-raised)); }
+}
+@media (pointer: coarse) {
+  .cd-check input { width: 22px; height: 22px; }
+}

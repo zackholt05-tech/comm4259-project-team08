@@ -1,0 +1,18 @@
+### First: notebook evidence and coefficient export (items 2–3)
+
+- In §e of `notebooks/Project_Analysis.ipynb`, add code cells immediately after the dashboard export and before Findings. Display `pnl_bootstrap.csv` and `auc_bootstrap.csv`, with the 20-session intervals as primary and the 40- and 60-session results available as sensitivity checks. Plot `pnl_bootstrap_distribution.csv` with zero, the observed $917/day gap, and the 95% interval marked. Read these values from the fresh exports, not literals. Remove the stale “Milestone 2 analysis notebook” label.
+- Export the coefficients and intercept from the actual tuned, training-fitted logistic pipeline referenced by `reports/metrics/models_run.json`, not the legacy baseline. Match coefficients to fitted feature and encoder order, and distinguish standardized numeric features from KMeans indicators. Document the units and any odds-ratio comparison. Test that the export reconstructs the pipeline’s decision scores, include it in the dashboard manifest, and display the coefficient table in the notebook. Leave the interpretation and dashboard copy to us.
+
+### Next: implement tuned-model test scoring (item 1)
+
+- Extend the freeze and score path to use the tuned run, its verified artifacts, and the exact training-selected logistic and VIX thresholds for each scenario. Freeze and verify the snapshot, dataset, audit, config, dependency, and source provenance. Keep the legacy FN=10 baseline separate; do not silently fall back to it.
+- Use the existing P&L functions on matched eligible test dates. Report missed warnings, false alarms, and modeled P&L, with the medium scenario primary and low and high alongside it. Calculate a new paired block-bootstrap 95% interval for the logistic-minus-VIX P&L gap. Reuse the resampling math without relaxing the validation-only export guards.
+- Preserve the explicit confirmation and single-attempt ledger. Test the full path on synthetic fixtures, including stale inputs and rejection of a second attempt. **Do not create the real freeze manifest, score or preview the real test period, or touch the real ledger.** Give me the exact commands to run once a teammate reviews the implementation.
+
+### Finish: technical docs and verification (items 7–9, plus the export contract in item 12)
+
+- Update `docs/methodology.md` to reflect the current tuning, P&L scenarios, regime analysis, and bootstrap. Add a dated, factual methods entry to `docs/assumptions_and_deviations.md` covering 20/40/60-session blocks, 10,000 draws, seed 42, and what the intervals do and do not account for. Update `docs/reproduce.md` to distinguish the archived memo from the current README and document the tested scoring procedure. Flag unconfirmed dates or roles rather than guessing. Leave the historical project records alone.
+- Document the generated export contract for the later Vercel dashboard: files, units, snapshot and split labels, and how to detect missing or stale data. Keep Streamlit runnable. Do not build or deploy the replacement dashboard in this pass.
+- Run `make all`, `make notebooks`, and `make check`. Verify the saved notebook and manifest match the fresh exports, the published validation comparisons did not drift, and the real test remains unscored.
+
+Leave the README memo, notebook Findings and success criteria, shadow-mode narrative, graded verification, and teammates’ AI log entries alone. Follow the normal Claude Code logging hook, but leave my “checked or changed” column for me. Do not stage, commit, or push. When done, report the files changed, checks passed, and exact locations where the team still needs to write.
