@@ -1,0 +1,36 @@
+/* ---------- Methods (methods.tsx, methods-drivers.tsx, methods-detail.tsx) ---------- */
+.cd-methods > .cd-section + .cd-section { margin-top: calc(28px * var(--d-space)); }
+
+/* Split timeline and table */
+.cd-timeline { margin: calc(4px * var(--d-space)) 0 calc(10px * var(--d-space)); }
+.cd-timeline__swatch { flex: none; display: block; }
+.cd-split-table__name { display: inline-flex; align-items: center; gap: calc(8px * var(--d-space)); }
+.cd-split-table tbody tr[data-active="true"] > * { background: rgb(var(--c-raised)); }
+.cd-split-table__use { display: none; }
+
+/* Drivers: sortable table with inline bars, and the selected input's scale */
+.cd-drivers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(calc(250px * var(--d-text)), calc(330px * var(--d-text))); gap: calc(20px * var(--d-space)) calc(32px * var(--d-space)); align-items: start; }
+.cd-drivers__fig { display: inline-flex; align-items: center; gap: calc(8px * var(--d-space)); }
+.cd-drivers__bar { flex: none; display: block; }
+.cd-drivers__detail { border-top: var(--rule-section) solid rgb(var(--c-rule-heavy)); padding-top: calc(8px * var(--d-space)); }
+.cd-drivers__name { margin: 0 0 calc(6px * var(--d-space)); font-family: var(--font-serif); font-size: var(--text-h3); }
+.cd-drivers__detail .cd-dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.cd-drivers__detail .cd-dl dd { text-align: right; }
+.cd-methods .cd-drivers + .cd-meta { margin-top: calc(10px * var(--d-space)); max-width: calc(860px * var(--d-text)); }
+
+/* Reference disclosures and limits */
+.cd-methods__stack > .cd-disclosure:last-child { border-bottom: var(--rule-hair) solid rgb(var(--c-rule)); }
+.cd-limits li { padding: calc(6px * var(--d-space)) 0; border-top: var(--rule-hair) solid rgb(var(--c-rule)); font-size: var(--text-agate); line-height: calc(1.45 * var(--d-lead)); }
+.cd-limits li:first-child { border-top: 0; }
+.cd-limits b { color: rgb(var(--c-ink)); }
+
+@media (max-width: 1023px) {
+  .cd-drivers { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .cd-split-table__use { display: block; margin-top: calc(2px * var(--d-space)); font-size: var(--text-meta); font-weight: 400; color: rgb(var(--c-ink-3)); }
+  .cd-drivers__fig { gap: calc(6px * var(--d-space)); }
+  .cd-drivers__bar { width: 40px; }
+  /* Headers wrap so the figures, not the header text, set column widths at Comfortable and Spacious. */
+  .cd-drivers__table thead th, .cd-drivers__table .cd-sort, .cd-term-table thead th { white-space: normal; }
+}

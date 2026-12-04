@@ -1,0 +1,73 @@
+/*
+ * P&L (M7): the gap explorer (chart, facts and the interval grid), the cost
+ * sensitivity grid with its readout, and the payoff matrix. The pinned or
+ * selected cell is ink; the team's inputs carry a dashed outline. Red is
+ * left to losses (Usd without plain).
+ */
+.cd-pnl .cd-section + .cd-section { margin-top: calc(36px * var(--d-space)); }
+.cd-pnl__controls { margin: 0 0 calc(12px * var(--d-space)); }
+.cd-pnl__lead {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(calc(260px * var(--d-text)), calc(340px * var(--d-text)));
+  gap: calc(32px * var(--d-space)); align-items: start; margin-bottom: calc(18px * var(--d-space));
+}
+.cd-pnl__facts { border-top: var(--rule-hair) solid rgb(var(--c-rule-heavy)); }
+.cd-pnl__facts dd { white-space: nowrap; }
+.cd-pnl__point { font-family: var(--font-serif); font-size: calc(28px * var(--d-text)); font-weight: 600; line-height: calc(1.1 * var(--d-lead)); }
+.cd-pnl__method { margin: calc(8px * var(--d-space)) 0 0; }
+.cd-pnl__more { margin: calc(12px * var(--d-space)) 0 0; font-size: calc(14px * var(--d-text)); }
+.cd-pnl__more a { font-weight: 600; color: rgb(var(--c-ink)); text-decoration-color: rgb(var(--c-rule-strong)); text-underline-offset: 0.2em; }
+.cd-pnl__more a:hover { text-decoration-color: currentColor; }
+
+/* The interval grid: every benchmark and block length; a cell charts its interval. */
+.cd-pnl-grid { max-width: calc(1040px * var(--d-text)); }
+.cd-pnl-grid td { padding: 0; vertical-align: top; }
+.cd-pnl-grid tbody th, .cd-pnl-grid td.cd-num { padding-top: calc(6px * var(--d-space)); }
+.cd-pnl-grid .cd-pnl-grid__cell .cd-num { text-align: left; }
+.cd-pnl-grid td:has(> .cd-unavailable) { padding: calc(6px * var(--d-space)) calc(8px * var(--d-space)); }
+.cd-pnl-grid__cell {
+  display: grid; gap: 1px; width: 100%; padding: calc(6px * var(--d-space)) calc(8px * var(--d-space)); border: 0; border-radius: 0;
+  background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; cursor: pointer;
+}
+.cd-pnl-grid__cell:hover { background: rgb(var(--c-raised)); }
+.cd-pnl-grid__cell[aria-pressed="true"] { background: rgb(var(--c-raised)); box-shadow: inset 0 0 0 2px rgb(var(--c-ink)); }
+.cd-pnl-grid__cell:focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: -4px; }
+.cd-pnl-grid__zero { font-size: var(--text-meta); color: rgb(var(--c-ink-3)); }
+
+/* Cost sensitivity: the grid beside its readout. */
+.cd-sens { display: grid; grid-template-columns: minmax(0, 1fr) minmax(calc(280px * var(--d-text)), calc(360px * var(--d-text))); gap: calc(28px * var(--d-space)); align-items: start; }
+.cd-sens__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cd-sens__grid caption { caption-side: top; padding: 0 0 calc(8px * var(--d-space)); text-align: left; font-family: var(--font-serif); font-style: italic; font-size: calc(13px * var(--d-text)); color: rgb(var(--c-ink-2)); }
+.cd-sens__grid thead th, .cd-sens__grid thead td { padding: 0 calc(8px * var(--d-space)) calc(4px * var(--d-space)); font-size: var(--text-meta); font-weight: 600; text-align: left; color: rgb(var(--c-ink-2)); }
+.cd-sens__grid thead tr:last-child > * { border-bottom: var(--rule-hair) solid rgb(var(--c-rule-heavy)); }
+.cd-sens__grid thead tr:last-child th:first-child { width: 22%; padding-left: 0; font-weight: 500; color: rgb(var(--c-ink-3)); }
+.cd-sens__grid tbody th { padding: calc(8px * var(--d-space)) calc(8px * var(--d-space)) calc(8px * var(--d-space)) 0; font-size: calc(14px * var(--d-text)); font-weight: 600; text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; }
+.cd-sens__grid td { position: relative; padding: 0; vertical-align: top; border-left: var(--rule-hair) solid rgb(var(--c-rule)); }
+.cd-sens__grid tbody tr + tr > * { border-top: var(--rule-hair) solid rgb(var(--c-rule)); }
+.cd-sens__grid td[data-team="true"]::after { content: ""; position: absolute; inset: 3px; border: 1.5px dashed rgb(var(--c-ink-2)); pointer-events: none; }
+.cd-sens__cell {
+  display: grid; align-content: start; gap: 1px; width: 100%; min-height: calc(58px * var(--d-space)); padding: calc(8px * var(--d-space)) calc(10px * var(--d-space));
+  border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.cd-sens__cell:hover { background: rgb(var(--c-raised)); }
+.cd-sens__cell[aria-pressed="true"] { background: rgb(var(--c-raised)); box-shadow: inset 0 0 0 2px rgb(var(--c-ink)); }
+.cd-sens__cell:focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: -6px; }
+.cd-sens__gap { font-size: calc(16px * var(--d-text)); font-weight: 600; font-variant-numeric: tabular-nums; color: rgb(var(--c-ink)); }
+.cd-sens__tag, .cd-sens__pick { font-size: var(--text-meta); line-height: calc(1.3 * var(--d-lead)); color: rgb(var(--c-ink-3)); }
+.cd-sens__tag { font-weight: 600; color: rgb(var(--c-ink-2)); }
+.cd-sens__readout { padding-top: calc(4px * var(--d-space)); border-top: var(--rule-section) solid rgb(var(--c-rule-heavy)); }
+.cd-sens__where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(10px * var(--d-space)); margin: calc(6px * var(--d-space)) 0 calc(2px * var(--d-space)); font-size: calc(15px * var(--d-text)); }
+.cd-sens__readout .cd-meta { margin: 0 0 calc(8px * var(--d-space)); }
+
+/* Payoff matrix: the case's payoff per session. */
+.cd-payoff { max-width: calc(620px * var(--d-text)); }
+.cd-payoff .cd-meta { margin: calc(8px * var(--d-space)) 0 0; }
+.cd-pnl .cd-disclosure { margin-top: calc(18px * var(--d-space)); }
+
+@media (max-width: 1023px) {
+  .cd-pnl__lead, .cd-sens { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .cd-sens__grid thead tr:last-child th:first-child { width: 26%; }
+  .cd-sens__cell { padding: calc(6px * var(--d-space)); }
+  .cd-sens__gap { font-size: calc(14px * var(--d-text)); }
+}

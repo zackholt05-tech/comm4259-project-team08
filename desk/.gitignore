@@ -1,0 +1,11 @@
+# Closing Desk frontend: generated and local-only files.
+node_modules/
+dist/
+# Staged, whitelisted snapshot written by `npm run stage` from ../dashboard/results (never edit by hand).
+public/data/
+# Test and smoke-run output.
+test-results/
+playwright-report/
+e2e/screenshots/
+*.tsbuildinfo
+.vercel/

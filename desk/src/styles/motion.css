@@ -1,0 +1,54 @@
+/*
+ * Motion, Late Edition: ink arrives.
+ * - The workspace settles in after an area change (View Transitions via
+ *   lib/motion.ts withViewTransition).
+ * - Charts ink their series left to right on first arrival (lib/motion.ts).
+ * - Headline figures set into place (.cd-set).
+ * - Night / day is revealed by a circle from the toggle.
+ * Everything rests fully visible; reduced motion removes all of it.
+ */
+
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+
+html[data-cd-settle] .cd-main__inner { view-transition-name: cd-workspace; }
+::view-transition-group(cd-workspace) { animation-duration: 0s; }
+::view-transition-old(cd-workspace) { animation: 110ms var(--ease-in) both cd-view-out; }
+::view-transition-new(cd-workspace) { animation: var(--motion-view) var(--ease-arrive) 70ms both cd-view-in; }
+@keyframes cd-view-out { to { opacity: 0; } }
+@keyframes cd-view-in { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
+
+/* The current-area rule travels between masthead links. */
+.cd-mark { position: absolute; pointer-events: none; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(var(--c-red)); view-transition-class: cd-mark; }
+::view-transition-group(.cd-mark) { animation-duration: var(--motion-mark); animation-timing-function: var(--ease-arrive); }
+::view-transition-old(.cd-mark) { display: none; }
+::view-transition-new(.cd-mark) { animation: none; }
+
+/* A headline figure sets into place: up from a quarter line, out of a soft blur. */
+.cd-set { display: inline-block; animation: cd-set var(--motion-set) var(--ease-arrive) both; }
+@keyframes cd-set { from { opacity: 0; transform: translateY(0.22em); filter: blur(2px); } }
+
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; overflow: clip; overflow-clip-margin: 6px;
+    transition: block-size var(--motion-dialog) var(--ease-arrive), content-visibility var(--motion-dialog) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
+
+:root:active-view-transition-type(cd-theme)::view-transition-old(root) { display: block; animation: none; }
+:root:active-view-transition-type(cd-theme)::view-transition-new(root) { animation: none; }
+:root:active-view-transition-type(cd-theme) .cd-mark { view-transition-name: none !important; }
+/* Launch page → dashboard: the same circle, grown from Continue (lib/motion.ts revealFrom). */
+:root:active-view-transition-type(cd-launch)::view-transition-old(root) { display: block; animation: none; }
+:root:active-view-transition-type(cd-launch)::view-transition-new(root) { animation: none; }
+:root:active-view-transition-type(cd-launch) .cd-mark { view-transition-name: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+  details::details-content { transition: none; }
+  .cd-set { animation: none; }
+  .cd-help[open] { animation: none; }
+}
