@@ -44,7 +44,7 @@ make notebooks      # or run notebooks/Project_Analysis.ipynb, which also refres
 
 The decision table text on tab 2 comes from `docs/decision_table.csv`, and the persona names and descriptions on tab 4 come from `docs/regime_personas.csv` (both are the team's own writing). The P&L inputs on tab 3 come from `config.yaml → pnl.scenarios`; they are team assumptions taken from published studies and training data (sources in `docs/assumptions_and_deviations.md`), not observed P&L.
 
-The app contains no generative AI model and makes no decisions by itself. The threshold slider explores validation outcomes only. The threshold the model actually uses is chosen on training data. No model performance on the 2020-present test period appears anywhere: tab 3 drops any `daily_pnl.csv` row outside the validation period, and tab 5 drops any `latest_signal.csv` row on or before the last labeled day. Each drop is shown as a warning.
+The app contains no generative AI model and makes no decisions by itself. The threshold slider explores validation outcomes only. The threshold the model actually uses is chosen on training data. The final holdout was scored separately and is reported in the [project memo](../README.md#44-check-the-selected-policy-on-the-holdout), not in the app. Tab 3 drops any `daily_pnl.csv` row outside the validation period, and tab 5 drops any `latest_signal.csv` row on or before the last labeled day. Each drop is shown as a warning.
 
 If one of the newer result files is missing, the affected section shows a warning to run `make export-dashboard` and the rest of the app still works.
 

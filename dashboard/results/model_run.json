@@ -97,7 +97,7 @@
       },
       "thresholds": {
         "low": {
-          "threshold": 0.497914641282898,
+          "threshold": 0.49791464128289786,
           "oof_expected_daily_profit": 15741.950811681772
         },
         "medium": {

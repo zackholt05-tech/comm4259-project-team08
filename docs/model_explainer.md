@@ -2,9 +2,9 @@
 
 A study guide so every Team 8 member can explain the model in Q&A. It is a learning aid, not graded
 writing: the memo, decision table, findings and personas stay the team's own words. AI (Claude) drafted
-this guide from the project results in `dashboard/results/` and `config.yaml`. The December 2 exports
-add confidence intervals and training-fit coefficients without changing the reported validation
-point estimates. Check those files again if `make all` is rerun with different inputs.
+this guide from `dashboard/results/` and `config.yaml`. The December 2 exports added validation
+confidence intervals and training-fit coefficients. The December 4 holdout summary comes from the
+separate [completed test run](reproduce.md#final-test-protocol), not the dashboard exports.
 
 ## 1. The question in one paragraph
 
@@ -35,19 +35,19 @@ files can contain later revisions, so they are not guaranteed to be what a trade
 sessions are dropped (the 200-day average needs history). Oil went negative on 2020-04-20, so we use a
 symmetric percentage change instead of a log return.
 
-## 3. Splits: why the test set is untouched
+## 3. Splits: why we saved the test set for last
 
 | Split | Dates | Rows | High-vol share |
 |---|---|---|---|
 | Train | 1990-10-15 to 2014-12-02 | 6,082 | 25.0% |
 | Validation | 2015-01-02 to 2019-12-02 | 1,238 | 18.2% |
-| Test (frozen) | 2020-01-02 to 2026-09-18 | 1,687 | 28.0% (share only) |
+| Test (scored once) | 2020-01-02 to 2026-09-18 | 1,687 | 28.0% |
 
 - Splits are **chronological**: we never train on the future.
 - The last 20 sessions of train and validation are removed (**purge**, 40 rows), because their 20-day
   label windows would reach into the next period.
-- The test period has **not been scored**. It is scored once, at the end, with a separate command. Only
-  its size and high-vol share are shown.
+- The test period was **scored once on December 4**, after model selection, with no retuning. The
+  [run record](reproduce.md#final-test-protocol) documents the separate scoring step.
 
 ## 4. The models
 
@@ -139,20 +139,20 @@ take the middle 95% of the resampled averages. Blocks of 40 and 60 give similar 
 | Random forest, ROC AUC | −0.017 | −0.064 to +0.031 |
 | VIX level, ROC AUC | −0.009 | −0.046 to +0.025 |
 
-- **Every interval includes zero**, including the low and high scenarios (logistic minus VIX rule: +$1,547,
+- **Every validation interval includes zero**, including the low and high scenarios (logistic minus VIX rule: +$1,547,
   interval −$543 to +$3,789 in low; +$1,280, interval −$2,877 to +$5,246 in high). All 27 P&L rows and all
   6 AUC rows in the two files include zero.
 - **What it means:** on 2015–2019 data we cannot rule out that the logistic model earns the same as the VIX
   rule, or somewhat less. It does **not** prove the two are equal; the data are also consistent with a gain
-  of a few thousand dollars a day. This is why the recommendation is to run the model alongside the VIX rule
-  rather than switch.
+  of a few thousand dollars a day. This was the reason to check the selected model on the holdout rather
+  than base a quoting decision on validation alone.
 - **Why the always-normal interval is so wide:** the two policies differ on every warning day, and each of
   those days swings P&L by over $100,000; the VIX-rule comparison differs only on the days the two signals
   disagree.
 - **What the intervals leave out:** they cover which market days happened to fall in 2015–2019, not doubts
   about the P&L inputs (that is the Tab 3 robustness grid) or refitting the model. Logistic regression was
-  also picked as the best of three models on these same validation days, so its gaps lean optimistic; the
-  frozen test period is the clean check.
+  also picked as the best of three models on these same validation days, so the validation gaps can be
+  optimistic. The holdout is a separate check on the chosen policy.
 - **VIX level mattered most in the validation permutation check.** Average precision fell by 0.168 when
   it was shuffled, versus 0.029 for the next input, the 20-session S&P 500 return. The VIX rule and the
   logistic model both rely on VIX; that does not make the two policies interchangeable.
@@ -169,6 +169,18 @@ inputs contributed to the score on a particular day.
 **Suggested dashboard copy:** “The logistic score combines the VIX with recent market conditions. The
 coefficient table shows which inputs raise or lower the score when the other inputs are held fixed.
 This is a shadow signal. The VIX rule still controls quotes.”
+
+### What changed on the holdout?
+
+In the medium scenario, logistic regression added **$9,574 per day in modeled P&L** versus the VIX rule
+on 1,687 test sessions. The 95% interval was **+$3,129 to +$16,597** with 20-session blocks. The low and
+medium results stayed above zero with 40- and 60-session blocks as well. The high scenario did not rule
+out zero at any tested block length.
+
+The desk would have had **171 fewer false alarms and 68 more missed warnings** with logistic regression.
+The savings on calm days outweighed the cost of the extra misses under the medium assumptions. In shadow
+mode, check whether that trade-off still makes sense using the desk's own costs and tolerance for misses.
+See the [four-policy table](../README.md#44-check-the-selected-policy-on-the-holdout).
 
 ## 7. Regimes (descriptive, Tab 4)
 
@@ -219,19 +231,17 @@ never warns of a storm. Dollars capture that the two mistakes cost different amo
 ($23,518 vs $22,398 a day), our pre-set rule. The forest ranks days slightly better (AUC 0.753 vs 0.736),
 but profit depends on decisions at the threshold.
 
-**Does the model beat the VIX rule?** The validation point estimate favors it by $917 a day in modeled
-P&L. The 95% interval runs from −$1,500 to +$3,380 a day, so the data do not establish an improvement.
+**Does the model beat the VIX rule?** On the holdout, yes in modeled P&L under the medium assumptions.
+The medium estimate was +$9,574/day, compared with +$917/day on validation. The intervals are separate;
+the validation interval included zero, while the medium holdout interval did not.
 
-**How confident are we that logistic regression beats the VIX rule?** Not confident enough to switch. The
-95% interval for its daily gain includes zero in every P&L scenario (Section 6). The point estimate favours
-the model, but a gain of zero, or a small loss, fits the 2015–2019 data too.
+**How much uncertainty surrounds the financial benefit?** The primary 95% interval is −$1,500 to +$3,380
+per day on medium-scenario validation and +$3,129 to +$16,597 on the medium holdout. The high-scenario
+holdout interval includes zero. These intervals hold the cost inputs fixed.
 
-**How much uncertainty surrounds the financial benefit?** About ±$2,400 a day around the $917: the interval
-runs from −$1,500 to +$3,380. Over the 1,238 validation days that is a range of roughly −$1.9M to +$4.2M.
-
-**Could the improvement be noise?** Yes, we cannot rule that out. That is why we recommend running the model
-alongside the VIX rule without changing quotes, and checking it once on the frozen test period, instead of
-replacing the rule now.
+**Why not switch outright?** Better modeled P&L does not mean a better warning system on every measure.
+Logistic regression missed 158 volatile sessions versus 90 for VIX in the medium holdout comparison.
+First check the desk's actual costs and its tolerance for those extra misses in shadow mode.
 
 **Why blocks and not ordinary resampling?** Each day's label covers the next 20 sessions, so neighbouring
 days are not independent. Resampling single days would pretend they are and give intervals that are too
@@ -259,11 +269,10 @@ percentile of training storm severity. We select on medium and report all three.
 its probability is at least **0.441**. It was chosen on training out-of-fold predictions to maximize
 expected P&L, never on validation.
 
-**Did you look at the test set?** No. Only its size and storm share are shown; it is scored once at the end.
+**Did you use the test set to choose the model?** No. It was scored once after model selection, without
+changing the thresholds or costs. The alternative models were not run on test.
 
-**What would you do next?** The notebook now shows the intervals, the distribution of resampled gains,
-and the coefficients. Bring those displays into the dashboard. After a teammate reviews the scoring
-code, compare tuned logistic regression with the VIX rule and the two fixed quoting policies on the
-held-out period once, without retuning. Keep the VIX rule in charge in the meantime. At 4 p.m. ET, log
-both recommendations and review disagreements after the 20-session outcomes are known. Use desk
-records to improve the cost estimates; shadow mode does not produce observed P&L for unplaced quotes.
+**What would you do next?** Keep the VIX rule in charge. At 4 p.m. ET, log both recommendations and
+review disagreements after the 20-session outcomes are known. Use desk records to improve the cost
+estimates; shadow mode does not produce observed P&L for unplaced quotes. If the extra misses are too
+costly or the assumed savings do not hold, keep the VIX policy rather than promote logistic regression.
