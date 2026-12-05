@@ -97,9 +97,9 @@ follow-up work. Do not change costs or targets merely to improve this result.
   No actual spread revenue, avoided loss, or market-maker P&L has been measured.
 - Prof. Li approved the external data (Yahoo Finance, FRED) in her proposal feedback.
 - The rubric says COMM 4522; the instructions and repository use COMM 4259.
-- **Final presentation schedule (2026-12-02):** the written course instructions list the video as due
-  Saturday, December 5, 2026 at 11:59 p.m. The November 30 feedback notes list a tentative team recording
-  on Thursday, December 3; the internal recording time is not confirmed here.
+- **Final presentation:** the written course instructions list the video as due Saturday, December 5,
+  2026 at 11:59 p.m. The finished [slides (PDF)](../slides/KARG%20Alpha%20-%20COMM%204259%20Final%20Presentation.pdf)
+  and [video link](../video/video_link.md) are in the repository.
 - GitHub rejected main protection with HTTP 403, requiring GitHub Pro or public
   visibility. The repository remains private; no upgrade was made. The one-review
   PR workflow is documented and must be followed manually under the current plan.
@@ -137,7 +137,7 @@ follow-up work. Do not change costs or targets merely to improve this result.
 - **Notebooks.** The six phase notebooks were replaced by one
   `notebooks/Project_Analysis.ipynb` (course requirement), committed with outputs.
 - **Committed outputs.** `data/prepared/modeling.{parquet,csv}` and
-  `dashboard/results/` are committed so the dashboard runs with only
+  `dashboard/results/` are committed so the original Milestone 2 Streamlit app runs with only
   `pip install -r requirements.txt` and `streamlit run app.py`.
 
 ## Final P&L values: stress spread multiplier (2026-11-23, Antranig)

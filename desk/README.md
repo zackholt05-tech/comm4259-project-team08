@@ -1,5 +1,7 @@
 # KARG Alpha
 
+**[Open KARG Alpha on Vercel](https://karg-alpha.vercel.app/)**
+
 A static TypeScript frontend for the 4 p.m. ET quote and inventory posture on the
 S&P 500 ETF. It reads the validated exports in `../dashboard/results/` and shows one
 historical snapshot: the VIX rule that governs quotes, the logistic shadow signal
@@ -28,8 +30,9 @@ the KARG Alpha nameplate returns to it.
 **Launch page.** Always Night, with the dither ground moving (a still frame under
 reduced motion or without WebGL); the saved theme is untouched and returns on
 Continue. It is the only place a holdout figure appears. It reads
-`data/launch.json`, which no dashboard route requests; every dashboard figure is
-validation, 2015–2019.
+`data/launch.json`, which the other routes do not request. Historical performance
+in the dashboard uses 2015–2019 validation data. Desk also shows the latest unlabeled
+signal sessions through the snapshot cutoff, without reporting outcomes for them.
 
 **Display menu.** Theme (System, Night, Day), Background (Moving, Still, Off) and
 Density (Compact, Comfortable, Spacious). Choices are kept in `localStorage`
@@ -46,13 +49,15 @@ field, with a modifier key held, or while a menu or sheet is open.
 
 ## Run it
 
-Needs Node 24.x (`package.json` `engines`); built and tested with Node 24.18 and npm 11.19. Google Chrome is needed only for the browser tests.
+Needs Node 24.x (`package.json` `engines`) and npm; tested with Node 24.18 and npm 11.19. Start from the repository root, not a standalone copy of `desk/`. No Python environment, Vercel account, or environment variables are needed to run locally. Google Chrome is needed only for the browser tests.
 
 ```sh
 cd desk
 npm ci
 npm run dev        # stages the snapshot, then serves http://localhost:5173
 ```
+
+Open [http://localhost:5173](http://localhost:5173) or the URL printed by Vite. Select **Continue to dashboard**. Stop the server with `Ctrl+C`.
 
 Production build and local preview:
 
@@ -105,26 +110,28 @@ rebuild. Nothing in `artifacts/`, no test-period labels or predictions,
 `data/prepared/modeling.csv` or logs are read or shipped. The raw-data cutoff (last
 market session) and the export timestamp are kept as separate facts throughout.
 
-## Deploying on Vercel (settings for approval)
+## Vercel deployment
 
-Nothing has been deployed. Proposed project settings:
+The final dashboard is hosted at [https://karg-alpha.vercel.app/](https://karg-alpha.vercel.app/).
+These settings describe how to build the app on Vercel. They are not needed to run it locally.
 
 | Setting | Value |
 | --- | --- |
 | Root Directory | `desk` |
-| Include files outside the root directory in the Build Step | **Must stay On** (the default): the build reads `../dashboard/results`, `../data/raw` and `../README.md` |
+| Include files outside the root directory in the Build Step | **On** for remote builds: staging reads `../dashboard/results/`, the referenced manifest under `../data/raw/`, and `../README.md` |
 | Framework Preset | Vite (also set in `vercel.json`) |
 | Install Command | `npm ci` |
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
 | Node.js version | 24.x (from `package.json` `engines`) |
 | Environment variables | None required. Optional `VITE_DOCS_REF`: the branch or tag the Methods document links open (default `main`) |
-| Deployment Protection | Decide before sharing: the course repository is private, and the app should not be public without the team's agreement |
 
-`vercel.json` repeats the build settings and adds response headers: no caching for
-`data/` (both snapshots), long caching for hashed assets, `nosniff`, `no-referrer`,
-`DENY` framing and `noindex`. There is no Python runtime, database, API route,
-secret or live data call.
+[`vercel.json`](vercel.json) sets the framework, build commands, output directory,
+and response headers. The browser revalidates snapshots under `data/`; hashed
+assets can be cached long-term. The headers also include `nosniff`, `no-referrer`,
+`DENY` framing and `noindex`. `noindex` does not restrict access. The deployment
+serves static files, with no Python runtime, database, API route, secret or live
+data call. The GitHub documents linked from Methods still require repository access.
 
 ## Layout
 

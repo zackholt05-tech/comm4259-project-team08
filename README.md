@@ -2,6 +2,8 @@
 
 **COMM 4259 Team 08:** Zackary Holt, Antranig Kasbarian, Armen Boghosian, Vishal Sreedevi, Patrick Wuensch
 
+**Final presentation:** [Slides (PDF)](slides/KARG%20Alpha%20-%20COMM%204259%20Final%20Presentation.pdf) · [Video](video/video_link.md) · [KARG Alpha dashboard](https://karg-alpha.vercel.app/) · [Run the dashboard locally](dashboard/README.md)
+
 **MEMORANDUM**\
 **TO:** Professor Jingjing Li\
 **FROM:** Team 8\
@@ -13,6 +15,8 @@
 ## 1. Bottom line up front
 
 Keep the VIX rule in charge of quoting and run logistic regression alongside it in shadow mode, without changing quotes. On the 2020–2026 holdout, logistic regression added **$9,574 per day in modeled profit and loss (P&L)** over the VIX rule under our medium cost assumptions. The 95% confidence interval was **+$3,129 to +$16,597 per day**. The model gave fewer false alarms but missed more high-volatility events. That trade-off paid off under our assumptions; it does not establish what the desk would earn with its own costs and fills.
+
+In shadow mode, the desk would log both recommendations at 4 p.m. ET and review disagreements once the 20-session outcomes are known. Before changing quotes, the desk should check whether it can tolerate the missed warnings and use its own fills and inventory records to refine the cost assumptions.
 
 ## 2. Business problem and success criteria
 
@@ -29,17 +33,17 @@ The table shows modeled daily P&L in the medium scenario, not actual trading pro
 
 Yahoo Finance supplies the S&P 500, VIX, and U.S. Dollar Index. FRED supplies five series covering interest rates, credit spreads, and WTI oil. The eight series align to 9,266 sessions through October 16, 2026, starting in January 1990. Warm-up, split boundaries, and incomplete labels leave 9,007 labeled rows and 15 predictors before adding a market-regime feature.
 
-For a 4 p.m. decision, we use that day’s S&P 500 close, prior-session VIX and dollar data, and FRED values delayed by two sessions. The FRED delay is a classroom assumption; today’s files can contain revisions unavailable at the time. We use a symmetric five-session change for oil rather than a log return because WTI turned negative in April 2020. See **Data**, **Preparation**, and [notebook §§b–c](notebooks/Project_Analysis.ipynb).
+For a 4 p.m. decision, we use that day’s S&P 500 close, prior-session VIX and dollar data, and FRED values delayed by two sessions. The FRED delay is a classroom assumption; today’s files can contain revisions unavailable at the time. We use a symmetric five-session change for oil rather than a log return because WTI turned negative in April 2020. See [Methods](https://karg-alpha.vercel.app/#/methods) and [notebook §§b–c](notebooks/Project_Analysis.ipynb).
 
 ## 4. Key decisions and results
 
 ### 4.1 Split by date and leave a gap
 
-We trained on 1990–2014 and compared models on 2015–2019. We dropped the last 20 prediction dates from both periods so their forward labels could not use returns from the next period. Cross-validation also moved forward through time with a 20-session gap and refitted preprocessing within each training fold. See **Preparation**, step S6, and notebook §§c–d.
+We trained on 1990–2014 and compared models on 2015–2019. We dropped the last 20 prediction dates from both periods so their forward labels could not use returns from the next period. Cross-validation also moved forward through time with a 20-session gap and refitted preprocessing within each training fold. See [Methods](https://karg-alpha.vercel.app/#/methods) and notebook §§c–d.
 
 ### 4.2 Define high volatility using training data only
 
-`High_Vol_Event` is 1 when annualized realized volatility over the next 20 sessions exceeds 18.36%, the training period’s 75th percentile. The same cutoff labels 25.0% of training days, 18.2% of validation days, and 28.0% of test days. The last figure describes the test sample, not model performance. See **Data** and notebook §§c and e.
+`High_Vol_Event` is 1 when annualized realized volatility over the next 20 sessions exceeds 18.36%, the training period’s 75th percentile. The same cutoff labels 25.0% of training days, 18.2% of validation days, and 28.0% of test days. The last figure describes the test sample, not model performance. See notebook §§c and e.
 
 ### 4.3 Select the model on validation P&L
 
@@ -60,7 +64,7 @@ ROC AUC measures how well a model ranks high-volatility days above calm days, re
 | Random forest | 0.753 | −0.017 | −0.064 to +0.031 |
 | VIX level | 0.745 | −0.009 | −0.046 to +0.025 |
 
-See **Model and Value** and notebook §§d–e for the point estimates and threshold comparisons. The tables above use 20-session blocks; the complete intervals are in the [P&L results](dashboard/results/pnl_bootstrap.csv) and [ROC AUC results](dashboard/results/auc_bootstrap.csv).
+See [Models](https://karg-alpha.vercel.app/#/models) and notebook §§d–e for the point estimates and threshold comparisons. The tables above use 20-session blocks. Compare block lengths in the dashboard’s [P&L view](https://karg-alpha.vercel.app/#/pnl), or see the full [P&L results](dashboard/results/pnl_bootstrap.csv) and [ROC AUC results](dashboard/results/auc_bootstrap.csv).
 
 ### 4.4 Check the selected policy on the holdout
 
@@ -77,13 +81,8 @@ Compared with VIX, logistic regression avoided 171 false alarms at the cost of 6
 
 ## 5. What we checked
 
-Notebook §f reproduces three dashboard figures at the displayed precision: 9,007 prepared rows, 69 false positives, and $23,518 in medium-scenario daily P&L. It calculates P&L day by day from the cost inputs. The [AI use log](AI_USE_LOG.md) records the team’s checks, the fixes for undefined baseline scores and notebook lint errors, and why placeholder costs initially favored the forest.
+Notebook §f reproduces three figures from the Milestone 2 dashboard at the displayed precision: 9,007 prepared rows, 69 false positives, and $23,518 in medium-scenario daily P&L. It calculates P&L day by day from the cost inputs. The [AI use log](AI_USE_LOG.md) records the team’s checks, the fixes for undefined baseline scores and notebook lint errors, and why placeholder costs initially favored the forest.
 
 We used a paired circular block bootstrap: compare on the same resampled dates and draw consecutive sessions together because their 20-session labels overlap. We drew 10,000 resamples per block length (seed 42). All 27 **validation** P&L intervals and all six **validation** ROC AUC intervals included zero. We computed the holdout intervals separately using test dates. The intervals hold the models, thresholds, and costs fixed; they do not quantify uncertainty in desk costs or in the model-selection process.
 
-## 6. Next steps before the final presentation
-
-1. **Bring the uncertainty into the dashboard.** Notebook §e now shows the intervals and the [distribution of resampled gains](dashboard/results/pnl_bootstrap_distribution.csv). The current Streamlit dashboard does not display them yet.
-2. **Check the desk’s costs before changing quotes.** In shadow mode, log both recommendations at 4 p.m. ET while the VIX rule still controls quotes. Review disagreements once the 20-session outcome is known. Check whether the desk can tolerate the missed warnings and use its own records to refine the estimates of retained order flow and inventory. The holdout result supports running this check; it does not replace it.
-
-[Run the dashboard](dashboard/README.md) · [Reproduce the analysis](docs/reproduce.md) · [Model explainer](docs/model_explainer.md)
+[Reproduce the analysis](docs/reproduce.md) · [Model explainer](docs/model_explainer.md)
