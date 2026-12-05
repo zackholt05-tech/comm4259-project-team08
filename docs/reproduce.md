@@ -1,20 +1,27 @@
 # Reproducing Team 8's results
 
-Repository guide. The README holds the team's current memo to Prof. Li (dated December 2, 2026).
+The [root README](../README.md) holds the December 4, 2026 memo to Prof. Li and links to the final
+presentation slides, video, and dashboard.
 The submitted Milestone 2 memo (November 23, 2026) is archived unchanged at
 [`docs/memos/milestone2_memo.md`](memos/milestone2_memo.md); Git tag `milestone-2` marks that submission.
+
+To view the dashboard, open [KARG Alpha on Vercel](https://karg-alpha.vercel.app/) or follow the
+[local dashboard instructions](../dashboard/README.md). Neither option runs the Python pipeline
+or reruns the completed holdout. The setup below is for reproducing the analysis, not viewing the app.
 
 ## Repository layout
 
 | Folder / file | Contents |
 | --- | --- |
-| `README.md` | Current memo to Prof. Li (December 2, 2026: validation results, intervals, recommendation) |
+| `README.md` | Final presentation links and the December 4 memo: validation, one-time holdout results, and the quoting recommendation |
 | `docs/memos/` | Archived memos; `milestone2_memo.md` is the submitted November 23 memo (tag `milestone-2`) |
 | `data/raw/` | Frozen raw CSV snapshot, `manifest.json` with checksums, `latest.json` pointer |
 | `data/prepared/` | `modeling.parquet` / `modeling.csv` (committed prepared data); other pipeline tables are Git-ignored |
 | `data/DATA_DICTIONARY.md` | Every column used, its meaning, type and source; target marked |
 | `notebooks/Project_Analysis.ipynb` | The analysis in CRISP-DM order, committed with outputs |
-| `dashboard/` | Streamlit app (`app.py`, `views/`), its `requirements.txt`, `README.md`, and the committed `results/` snapshot it reads ([data contract](dashboard_data_contract.md)) |
+| `desk/` | KARG Alpha, the static Vite frontend deployed on Vercel ([app README](../desk/README.md)) |
+| `dashboard/` | Saved `results/` exports used by both apps ([data contract](dashboard_data_contract.md)), and the original Milestone 2 Streamlit app |
+| `slides/`, `video/` | [Final presentation slides (PDF)](../slides/KARG%20Alpha%20-%20COMM%204259%20Final%20Presentation.pdf) and [video link](../video/video_link.md) |
 | `AI_USE_LOG.md`, `ai_sessions/` | AI use log and exported Claude Code sessions |
 | `src/`, `tests/` | Reusable `team8_volatility` package and offline tests |
 | `docs/` | Methodology, assumptions, decision table, diagnosis notes, this guide |
@@ -63,9 +70,9 @@ Run from the repository root in the activated environment, in this order:
 | `make baseline` | `python -m team8_volatility.cli baseline` | Logistic baseline (legacy FN=10 costs; kept for the freeze protocol) |
 | `make models` | `python -m team8_volatility.cli models` | Tuned LR / tree / RF / gated MLP, OOF thresholds per P&L scenario, validation comparison |
 | `make export-dashboard` | `python -m team8_volatility.cli export-dashboard` | `dashboard/results/` snapshot and `data/prepared/modeling.csv` |
-| `make all` | the five commands above in order | Everything the notebook and dashboard need (about 80 s) |
+| `make all` | the five commands above in order | Analysis outputs and saved dashboard exports; does not start either app or score the holdout |
 | `make notebooks` | `python -m team8_volatility.cli notebooks` | Runs `Project_Analysis.ipynb` on a fresh kernel and saves its outputs in place |
-| `make dashboard` | `cd dashboard && streamlit run app.py` | Opens the dashboard |
+| `make dashboard` | `cd dashboard && streamlit run app.py` | Opens the original Milestone 2 Streamlit app, not KARG Alpha |
 | `make check` | `python -m ruff check .` then `python -m pytest` | Lint and offline fixture tests |
 | `make diagnose-baseline` | `python -m team8_volatility.cli diagnose-baseline` | Baseline calibration and cost diagnostics |
 
@@ -160,8 +167,8 @@ reports the main outcomes. The original freeze, ledger and metrics JSON are loca
 artifacts; the normal analysis and dashboard export do not regenerate them.
 
 Baseline, models, export, notebook and appendix commands never evaluate real test
-performance. The 2020-present test period is scored **once**, by an explicit command,
-after a teammate has reviewed the scoring code. Two paths exist and share one ledger,
+performance. The holdout was scored **once** by an explicit command after review.
+The tuned and legacy paths share one ledger,
 `artifacts/final_test/test_scoring_ledger.json`, created exclusively when scoring starts:
 once either path has started, neither can run again. A completed or failed attempt
 blocks another attempt; do not delete the ledger to try again.

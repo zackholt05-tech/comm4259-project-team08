@@ -1,10 +1,15 @@
 # Dashboard data contract
 
 This file describes what `make export-dashboard` writes to `dashboard/results/` and how a reader checks
-that it is complete and current. It applies to the Streamlit app in `dashboard/` and to any later front end
-(the team plans a separately built dashboard; this contract does not depend on Streamlit). A front end
-should read only these files and `data/prepared/modeling.csv`, show their numbers as written, and never
-type numbers in by hand.
+that it is complete and current. The exports feed both [KARG Alpha](https://karg-alpha.vercel.app/),
+the final dashboard, and the original Milestone 2 Streamlit app. See the
+[dashboard guide](../dashboard/README.md) for local access.
+
+[KARG Alpha’s build](../desk/README.md) verifies the exports and the referenced raw-data manifest,
+then stages the data it needs to `data/desk.json` in the built site. It does not ship the prepared
+modeling CSV. The launch page’s separate `data/launch.json` contains the aggregate result from the
+[final memo](../README.md#44-check-the-selected-policy-on-the-holdout), not the holdout artifacts
+or session-level results. Building either app does not score the holdout.
 
 ## Where the files come from
 
@@ -13,9 +18,10 @@ type numbers in by hand.
 - Inputs: the committed raw snapshot (`data/raw/latest.json`), the prepared data, `config.yaml`, the model
   run `reports/metrics/models_run.json` and its artifacts. The export stops if any of these fail their
   checksum, source or runtime checks, so a successful export is internally consistent.
-- Every result is from the training (1990-2014) and validation (2015-2019) periods. **No test-period
-  (2020-present) performance is exported.** The test period is scored once, by a separate command, into
-  Git-ignored `artifacts/final_test/` (`docs/reproduce.md`); those files are not part of this contract.
+- Performance in these exports is from validation (2015–2019). Training diagnostics and recent
+  unlabeled signals are included separately. **No test-period performance is exported.** The completed
+  [one-time holdout](reproduce.md#final-test-protocol) wrote to Git-ignored `artifacts/final_test/`;
+  those files are not part of this contract.
 - CSVs use comma separators, a header row, no index column, and floats written with 10 significant digits
   (`%.10g`). Dates are `YYYY-MM-DD`. A "session" is one NYSE trading day on the SPX calendar.
 
@@ -31,11 +37,11 @@ type numbers in by hand.
 | `snapshot.labeled_start`, `snapshot.labeled_end` | First and last session with a complete 20-session label (currently 1990-10-15 to 2026-09-18) |
 | `splits.{train,validation,test}.{start,end,rows}` | Eligible labeled sessions per period after warm-up and purging (currently 6,082 / 1,238 / 1,687) |
 | `evaluation_split` | `"validation"`: the period every performance number comes from |
-| `test_scored` | `false`: the model run had not scored the test period |
+| `test_scored` | `false`: this export comes from the validation run, not the separate, completed holdout run |
 | `files` | Every other file in the folder, mapped to its SHA-256 |
 
 Older exports (before 2026-12-02) have only `generated_at`, `config_sha256`, `models_run_sha256` and
-`files`; a reader should treat missing `snapshot`/`splits` keys as "older export", not as an error.
+`files`. KARG Alpha requires the current manifest fields to verify data windows.
 
 ## Detecting missing, changed or stale files
 
@@ -46,16 +52,16 @@ Older exports (before 2026-12-02) have only `generated_at`, `config_sha256`, `mo
    `test_scored` is not `false`.
 3. **Date windows.** Rows of `daily_pnl.csv` and `validation_predictions.csv` must fall inside
    `splits.validation`; rows of `latest_signal.csv` must fall after `snapshot.labeled_end` and on or before
-   `snapshot.data_end`. The Streamlit app drops and warns on out-of-window rows of `daily_pnl.csv`,
-   `latest_signal.csv` and (in the warning timeline) `validation_predictions.csv`.
+   `snapshot.data_end`. KARG Alpha stops staging on invalid dates. The original Streamlit
+   app drops and warns on out-of-window rows in these views.
 4. **Staleness.** The export is a snapshot. Show `snapshot.data_end` (and `generated_at`) next to any
    "latest" number. After `make refresh-data`, a rerun of `make all` changes `snapshot` and the hashes;
    until then the files describe the October 16, 2026 snapshot. Within the repository,
    `config_sha256` differing from the current `config.yaml` hash, or `models_run_sha256` differing from the
    local `reports/metrics/models_run.json`, means the export is out of date: rerun `make all`.
-5. **Optional files.** A front end should handle a missing newer file (for example
-   `logistic_coefficients.csv` in an older export) by hiding that section with a message to run
-   `make export-dashboard`, as the Streamlit app does.
+5. **Optional files.** For an older export with the required manifest fields but no
+   `logistic_coefficients.csv`, KARG Alpha hides the model-driver section with an explanation.
+   A missing or changed file listed in the manifest still fails the integrity check.
 
 ## Files
 
@@ -118,7 +124,7 @@ regime of this pipeline (`term_type = regime_indicator`, currently 2).
   the predictor's effect on its own. They describe the fitted model, not causes. Interpretation for the
   dashboard and report is the team's to write.
 
-## Prepared data
+## Prepared data (original Streamlit app)
 
 `data/prepared/modeling.csv` is the modeling view (Date, the 15 predictors, the descriptive training-fit
 `Regime_Cluster` and the `High_Vol_Event` label) joined to its audit columns (`Forward_Vol`, `Stress_Event`,
