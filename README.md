@@ -86,3 +86,8 @@ Notebook §f reproduces three figures from the Milestone 2 dashboard at the disp
 We used a paired circular block bootstrap: compare on the same resampled dates and draw consecutive sessions together because their 20-session labels overlap. We drew 10,000 resamples per block length (seed 42). All 27 **validation** P&L intervals and all six **validation** ROC AUC intervals included zero. We computed the holdout intervals separately using test dates. The intervals hold the models, thresholds, and costs fixed; they do not quantify uncertainty in desk costs or in the model-selection process.
 
 [Reproduce the analysis](docs/reproduce.md) · [Model explainer](docs/model_explainer.md)
+
+## License
+
+The project’s source code is licensed under the [Apache License, Version 2.0](LICENSE).
+Third-party data and materials remain subject to their original terms.
